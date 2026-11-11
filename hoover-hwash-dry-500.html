@@ -598,12 +598,150 @@ select:focus, input:focus {
   margin-top: 7px;
 }
 
+/* Timer */
+.timer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 0 20px;
+}
+.timer-ring-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+}
+.timer-ring-wrap svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.timer-ring-bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 8;
+}
+.timer-ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
+}
+.timer-ring-fg.done {
+  stroke: var(--success);
+}
+.timer-ring-fg.warning {
+  stroke: var(--warn);
+}
+.timer-digits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.timer-time {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.timer-label {
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+  margin-top: 2px;
+}
+.timer-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.timer-program-select {
+  width: 100%;
+  max-width: 340px;
+}
+.timer-custom-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.timer-custom-row input {
+  width: 70px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  padding: 8px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+}
+.timer-custom-row span {
+  font-size: 0.82rem;
+  color: var(--fg-dim);
+}
+.timer-done-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s;
+}
+.timer-done-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  max-width: 340px;
+  width: 90%;
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.timer-done-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 16px;
+}
+.timer-done-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.timer-done-sub {
+  font-size: 0.88rem;
+  color: var(--fg-dim);
+  margin-bottom: 20px;
+}
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+.timer-ring-wrap.pulsing { animation: pulse 1s ease-in-out infinite; }
+
 @media (max-width: 500px) {
   .stats-row { grid-template-columns: 1fr 1fr; }
   .detail-specs { grid-template-columns: 1fr 1fr; }
   .specs-grid { grid-template-columns: 1fr; }
   .energy-row { grid-template-columns: 70px 1fr 40px; font-size: 0.74rem; }
   .tab { padding: 8px 10px; font-size: 0.76rem; }
+  .timer-ring-wrap { width: 180px; height: 180px; }
+  .timer-time { font-size: 2rem; }
 }
 </style>
 
@@ -619,6 +757,7 @@ select:focus, input:focus {
   </div>
   <div class="tabs" role="tablist">
     <button class="tab active" role="tab" data-tab="dashboard">Dashboard</button>
+    <button class="tab" role="tab" data-tab="timer">Timer</button>
     <button class="tab" role="tab" data-tab="programs">Programme</button>
     <button class="tab" role="tab" data-tab="dosing">Dosierung</button>
     <button class="tab" role="tab" data-tab="maintenance">Wartung</button>
@@ -695,6 +834,57 @@ select:focus, input:focus {
       <li><span class="tip-bullet"></span><span>Die <strong>hOn App</strong> schaltet ueber 60 zusaetzliche Programme frei und ermoeglicht Fernsteuerung.</span></li>
       <li><span class="tip-bullet"></span><span>Waschmaschine nie ueberladen: <strong>3/4 Fuellmenge</strong> liefert die besten Waschergebnisse.</span></li>
       <li><span class="tip-bullet"></span><span>Tuer nach jedem Waschgang geoeffnet lassen, um Schimmelbildung zu vermeiden.</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div class="panel" id="panel-timer">
+  <div class="card">
+    <div class="card-title">Wasch-Timer mit Benachrichtigung</div>
+    <div style="font-size:0.82rem;color:var(--fg-dim);margin-bottom:16px;line-height:1.5;">
+      Programm waehlen oder eigene Zeit einstellen. Wenn der Timer ablaeuft, erhaeltst du einen Alarm-Sound und eine visuelle Benachrichtigung.
+    </div>
+    <div class="form-group timer-program-select">
+      <label class="form-label" for="timer-program">Programm waehlen</label>
+      <select id="timer-program">
+        <option value="custom">Eigene Zeit eingeben</option>
+      </select>
+    </div>
+    <div class="timer-custom-row" id="timer-custom-inputs">
+      <input type="number" id="timer-hours" min="0" max="9" value="1" aria-label="Stunden">
+      <span>Std</span>
+      <input type="number" id="timer-minutes" min="0" max="59" value="30" aria-label="Minuten">
+      <span>Min</span>
+    </div>
+  </div>
+
+  <div class="timer-center">
+    <div class="timer-ring-wrap" id="timer-ring-wrap">
+      <svg viewBox="0 0 200 200">
+        <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+        <circle class="timer-ring-fg" id="timer-ring" cx="100" cy="100" r="88"
+          stroke-dasharray="553" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-digits">
+        <div class="timer-time" id="timer-display">1:30:00</div>
+        <div class="timer-label" id="timer-status-label">Bereit</div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="btn-timer-start">Start</button>
+      <button class="btn" id="btn-timer-pause" hidden>Pause</button>
+      <button class="btn" id="btn-timer-reset" hidden>Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Hinweise</div>
+    <ul class="tip-list">
+      <li><span class="tip-bullet"></span><span>Halte diese Seite <strong>im Browser geoeffnet</strong>, damit der Timer und die Benachrichtigung funktionieren.</span></li>
+      <li><span class="tip-bullet"></span><span>Der <strong>Alarm-Sound</strong> ertönt automatisch wenn die Zeit abgelaufen ist - stelle sicher, dass dein Handy nicht auf lautlos steht.</span></li>
+      <li><span class="tip-bullet"></span><span>Der Bildschirm bleibt waehrend des Timers <strong>aktiv</strong> (wenn vom Browser unterstuetzt).</span></li>
+      <li><span class="tip-bullet"></span><span>Bei manchen Programmen kann die tatsaechliche Laufzeit variieren - der Timer basiert auf der Standard-Programmdauer.</span></li>
     </ul>
   </div>
 </div>
@@ -1169,5 +1359,271 @@ select:focus, input:focus {
     updateCounter();
   });
   updateCounter();
+
+  // TIMER
+  const CIRCUMFERENCE = 2 * Math.PI * 88; // matches r=88 in SVG
+  const timerRing = document.getElementById('timer-ring');
+  const timerDisplay = document.getElementById('timer-display');
+  const timerStatusLabel = document.getElementById('timer-status-label');
+  const timerRingWrap = document.getElementById('timer-ring-wrap');
+  const btnStart = document.getElementById('btn-timer-start');
+  const btnPause = document.getElementById('btn-timer-pause');
+  const btnReset = document.getElementById('btn-timer-reset');
+  const timerProgramSelect = document.getElementById('timer-program');
+  const customInputs = document.getElementById('timer-custom-inputs');
+  const hoursInput = document.getElementById('timer-hours');
+  const minutesInput = document.getElementById('timer-minutes');
+
+  let timerTotal = 0;
+  let timerRemaining = 0;
+  let timerInterval = null;
+  let timerRunning = false;
+  let wakeLock = null;
+
+  // Populate program select
+  PROGRAMS.forEach((p, i) => {
+    if (p.name === 'Trommelreinigung') return;
+    const opt = document.createElement('option');
+    opt.value = i;
+    const parts = p.duration.split(':');
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    const durationStr = h > 0 ? h + ' Std ' + (m > 0 ? m + ' Min' : '') : m + ' Min';
+    const typeLabel = p.type === 'wash' ? 'Waschen' : p.type === 'dry' ? 'Trocknen' : 'Kombi';
+    opt.textContent = p.name + ' (' + durationStr.trim() + ') - ' + typeLabel;
+    timerProgramSelect.appendChild(opt);
+  });
+
+  function getTimerSeconds() {
+    const val = timerProgramSelect.value;
+    if (val === 'custom') {
+      const h = Math.max(0, parseInt(hoursInput.value, 10) || 0);
+      const m = Math.max(0, parseInt(minutesInput.value, 10) || 0);
+      return h * 3600 + m * 60;
+    }
+    const p = PROGRAMS[parseInt(val, 10)];
+    const parts = p.duration.split(':');
+    return (parseInt(parts[0], 10) * 3600) + (parseInt(parts[1], 10) * 60);
+  }
+
+  function formatTime(secs) {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    const mm = String(m).padStart(2, '0');
+    const ss = String(s).padStart(2, '0');
+    return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  function updateTimerDisplay() {
+    timerDisplay.textContent = formatTime(timerRemaining);
+    const pct = timerTotal > 0 ? timerRemaining / timerTotal : 1;
+    timerRing.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+    timerRing.classList.remove('done', 'warning');
+    if (timerRemaining === 0 && timerTotal > 0) {
+      timerRing.classList.add('done');
+    } else if (pct < 0.1 && timerRunning) {
+      timerRing.classList.add('warning');
+    }
+  }
+
+  function updateCustomVisibility() {
+    customInputs.hidden = timerProgramSelect.value !== 'custom';
+    if (!timerRunning && timerRemaining === 0) {
+      timerTotal = getTimerSeconds();
+      timerRemaining = timerTotal;
+      updateTimerDisplay();
+    }
+  }
+
+  timerProgramSelect.addEventListener('change', updateCustomVisibility);
+  hoursInput.addEventListener('input', () => {
+    if (!timerRunning) { timerTotal = getTimerSeconds(); timerRemaining = timerTotal; updateTimerDisplay(); }
+  });
+  minutesInput.addEventListener('input', () => {
+    if (!timerRunning) { timerTotal = getTimerSeconds(); timerRemaining = timerTotal; updateTimerDisplay(); }
+  });
+
+  // Sound via Web Audio API
+  function playAlarmSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [
+        { freq: 880, start: 0, dur: 0.15 },
+        { freq: 1100, start: 0.2, dur: 0.15 },
+        { freq: 880, start: 0.4, dur: 0.15 },
+        { freq: 1100, start: 0.6, dur: 0.15 },
+        { freq: 880, start: 1.0, dur: 0.15 },
+        { freq: 1100, start: 1.2, dur: 0.15 },
+        { freq: 880, start: 1.4, dur: 0.15 },
+        { freq: 1100, start: 1.6, dur: 0.15 },
+        { freq: 1320, start: 2.0, dur: 0.4 }
+      ];
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = n.freq;
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + n.start);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + n.start);
+        osc.stop(ctx.currentTime + n.start + n.dur + 0.05);
+      });
+      // Repeat pattern after 3s
+      setTimeout(() => {
+        try {
+          const ctx2 = new (window.AudioContext || window.webkitAudioContext)();
+          notes.forEach(n => {
+            const osc = ctx2.createOscillator();
+            const gain = ctx2.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = n.freq;
+            gain.gain.setValueAtTime(0.3, ctx2.currentTime + n.start);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx2.currentTime + n.start + n.dur);
+            osc.connect(gain);
+            gain.connect(ctx2.destination);
+            osc.start(ctx2.currentTime + n.start);
+            osc.stop(ctx2.currentTime + n.start + n.dur + 0.05);
+          });
+        } catch(e) {}
+      }, 3000);
+    } catch(e) {}
+  }
+
+  function showDoneNotification() {
+    const programName = timerProgramSelect.value === 'custom'
+      ? 'Eigener Timer'
+      : PROGRAMS[parseInt(timerProgramSelect.value, 10)].name;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'timer-done-overlay';
+    overlay.innerHTML = `
+      <div class="timer-done-card">
+        <div class="timer-done-icon">&#10003;</div>
+        <div class="timer-done-title">Waesche fertig!</div>
+        <div class="timer-done-sub">${programName} ist abgeschlossen.</div>
+        <button class="btn btn-primary" id="btn-dismiss-done">OK</button>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#btn-dismiss-done').addEventListener('click', () => {
+      overlay.remove();
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.remove();
+    });
+
+    // Vibrate if available
+    try { if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]); } catch(e) {}
+
+    // Update page title
+    document.title = 'Waesche fertig! - Hoover H-Wash & Dry 500';
+    setTimeout(() => { document.title = 'Hoover H-Wash & Dry 500'; }, 30000);
+
+    timerRingWrap.classList.add('pulsing');
+    setTimeout(() => timerRingWrap.classList.remove('pulsing'), 5000);
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch(e) {}
+  }
+
+  function releaseWakeLock() {
+    try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch(e) {}
+  }
+
+  function timerTick() {
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      timerRemaining = 0;
+      updateTimerDisplay();
+      timerStatusLabel.textContent = 'Fertig!';
+      timerStatusLabel.style.color = 'var(--success)';
+      btnStart.hidden = true;
+      btnPause.hidden = true;
+      btnReset.hidden = false;
+      releaseWakeLock();
+      playAlarmSound();
+      showDoneNotification();
+      return;
+    }
+    timerRemaining--;
+    updateTimerDisplay();
+    // Update status label with remaining
+    if (timerRemaining <= 60 && timerRemaining > 0) {
+      timerStatusLabel.textContent = 'Gleich fertig!';
+      timerStatusLabel.style.color = 'var(--warn)';
+    }
+  }
+
+  btnStart.addEventListener('click', () => {
+    if (!timerRunning) {
+      if (timerRemaining === 0) {
+        timerTotal = getTimerSeconds();
+        timerRemaining = timerTotal;
+      }
+      if (timerTotal === 0) return;
+      timerRunning = true;
+      timerStatusLabel.textContent = 'Laeuft...';
+      timerStatusLabel.style.color = 'var(--accent)';
+      btnStart.hidden = true;
+      btnPause.hidden = false;
+      btnReset.hidden = false;
+      timerProgramSelect.disabled = true;
+      hoursInput.disabled = true;
+      minutesInput.disabled = true;
+      requestWakeLock();
+      timerInterval = setInterval(timerTick, 1000);
+    }
+  });
+
+  btnPause.addEventListener('click', () => {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      timerStatusLabel.textContent = 'Pausiert';
+      timerStatusLabel.style.color = 'var(--warn)';
+      btnStart.hidden = false;
+      btnStart.textContent = 'Weiter';
+      btnPause.hidden = true;
+      releaseWakeLock();
+    }
+  });
+
+  btnReset.addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    timerTotal = getTimerSeconds();
+    timerRemaining = timerTotal;
+    updateTimerDisplay();
+    timerStatusLabel.textContent = 'Bereit';
+    timerStatusLabel.style.color = '';
+    btnStart.hidden = false;
+    btnStart.textContent = 'Start';
+    btnPause.hidden = true;
+    btnReset.hidden = true;
+    timerProgramSelect.disabled = false;
+    hoursInput.disabled = false;
+    minutesInput.disabled = false;
+    releaseWakeLock();
+    document.title = 'Hoover H-Wash & Dry 500';
+  });
+
+  // Init
+  updateCustomVisibility();
+  timerRing.style.strokeDasharray = CIRCUMFERENCE;
+  timerTotal = getTimerSeconds();
+  timerRemaining = timerTotal;
+  updateTimerDisplay();
 })();
 </script>
