@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>H-Wash 500</title>
+<meta name="description" content="Persönliche App für die Hoover H-Wash &amp; Dry 500: Timer mit Fertig-Alarm, Programme, Dosierung, Pflegeplan und Fehlercodes.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="H-Wash 500">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: iOS-style app shell, header on top, five-tab bar fixed at the bottom, one view at a time */
+:root {
+  --bg: #f5f6f8;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f0f2f5;
+  --bg-bar: rgba(255,255,255,0.92);
+  --fg: #1a1d23;
+  --fg-dim: #6b7280;
+  --fg-inv: #ffffff;
+  --accent: #0066cc;
+  --accent-soft: #e8f0fe;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --border: #e2e5ea;
+  --border-strong: #d1d5db;
+  --overlay: rgba(10,12,16,0.6);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --tabbar-h: 56px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318;
+    --bg-card: #1a1d24;
+    --bg-card-alt: #22262e;
+    --bg-bar: rgba(26,29,36,0.92);
+    --fg: #e8eaed;
+    --fg-dim: #9ca3af;
+    --fg-inv: #111318;
+    --accent: #4d9fff;
+    --accent-soft: #1a2d44;
+    --success: #4ade80;
+    --success-soft: #14301e;
+    --warn: #fbbf24;
+    --warn-soft: #302614;
+    --danger: #f87171;
+    --danger-soft: #301414;
+    --border: #2a2e36;
+    --border-strong: #3a3f48;
+    --overlay: rgba(0,0,0,0.7);
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --bg-card: #1a1d24;
+  --bg-card-alt: #22262e;
+  --bg-bar: rgba(26,29,36,0.92);
+  --fg: #e8eaed;
+  --fg-dim: #9ca3af;
+  --fg-inv: #111318;
+  --accent: #4d9fff;
+  --accent-soft: #1a2d44;
+  --success: #4ade80;
+  --success-soft: #14301e;
+  --warn: #fbbf24;
+  --warn-soft: #302614;
+  --danger: #f87171;
+  --danger-soft: #301414;
+  --border: #2a2e36;
+  --border-strong: #3a3f48;
+  --overlay: rgba(0,0,0,0.7);
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0 auto;
+  max-width: 720px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; }
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 4px;
+}
+.logo-mark {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 24px; height: 24px; }
+.header-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.header-title {
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.header-sub { font-size: 0.78rem; color: var(--fg-dim); margin-top: 1px; }
+.view-title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 18px 0 14px;
+  text-wrap: balance;
+}
+
+/* Views */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Tab bar */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  background: var(--bg-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.tabbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  height: var(--tabbar-h);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabbar button {
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+.tabbar button svg {
+  width: 24px; height: 24px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.tabbar button.active { color: var(--accent); }
+.tabbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
+.tab-dot {
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 9px);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.card-text { font-size: 0.84rem; color: var(--fg-dim); line-height: 1.5; }
+
+/* Install hint */
+.install-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.install-card svg {
+  width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px;
+  fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.install-card .card-text { color: var(--fg); }
+.install-close {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+/* Stat tiles */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  min-width: 0;
+}
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value small { font-size: 0.75rem; font-weight: 500; color: var(--fg-dim); }
+.stat-value.is-ok { color: var(--success); }
+.stat-value.is-warn { color: var(--warn); }
+.stat-value.is-danger { color: var(--danger); }
+.stat-value.is-text { font-size: 1.05rem; }
+
+/* Running timer teaser */
+.teaser {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--accent);
+  color: var(--fg-inv);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.teaser-time {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.teaser-label { font-size: 0.8rem; opacity: 0.85; }
+.teaser-arrow { margin-left: auto; font-size: 1.3rem; }
+
+/* Buttons */
+.btn {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-primary, .btn.is-active {
+  background: var(--accent);
+  color: var(--fg-inv);
+  border-color: var(--accent);
+}
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.8rem; }
+.btn-block { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Status chips */
+.chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  background: var(--bg-card-alt);
+  color: var(--fg-dim);
+  border: 1px solid var(--border);
+}
+.chip.ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+/* Counter */
+.counter-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.counter-display {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+}
+.counter-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.counter-fill { height: 100%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+.counter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--fg-dim);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.list-row:last-child { border-bottom: none; padding-bottom: 0; }
+.list-row:first-child { padding-top: 0; }
+.list-main { flex: 1; min-width: 0; }
+.list-title { font-weight: 600; font-size: 0.9rem; }
+.list-desc { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.45; margin-top: 3px; }
+.list-meta { font-size: 0.72rem; color: var(--fg-dim); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.list-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+
+/* Programs */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.program-grid { display: grid; gap: 8px; }
+.program-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+}
+.program-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.program-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+.program-name { font-weight: 600; font-size: 0.9rem; }
+.program-meta {
+  font-size: 0.75rem;
+  color: var(--fg-dim);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.program-meta span { white-space: nowrap; }
+.badge { margin-left: auto; font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.badge-wash { background: var(--accent-soft); color: var(--accent); }
+.badge-dry { background: var(--warn-soft); color: var(--warn); }
+.badge-combo { background: var(--success-soft); color: var(--success); }
+.detail-pane {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 14px;
+}
+.detail-pane h3 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin: 0 0 6px; }
+.detail-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+.detail-spec-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-dim);
+}
+.detail-spec-val { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+/* Forms */
+.form-group { margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+.form-label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+.form-hint { font-size: 0.74rem; color: var(--fg-dim); margin-top: 4px; }
+select, input[type="number"], input[type="search"] {
+  font-family: var(--font-body);
+  font-size: 16px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+  width: 100%;
+}
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+input::placeholder { color: var(--fg-dim); }
+
+/* Dosing */
+.dosing-result { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+.dose-card { background: var(--accent-soft); border-radius: var(--radius); padding: 14px; text-align: center; min-width: 0; }
+.dose-amount { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.dose-unit { font-size: 0.78rem; font-weight: 600; color: var(--fg-dim); }
+.dose-label { font-size: 0.7rem; font-weight: 600; color: var(--fg-dim); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Error codes */
+.error-list .list-row { align-items: flex-start; }
+.error-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  width: 44px;
+  flex-shrink: 0;
+}
+.sev-high { color: var(--danger); }
+.sev-med { color: var(--warn); }
+
+/* Specs */
+.specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.spec-item { padding: 10px 12px; background: var(--bg-card-alt); border-radius: var(--radius-sm); min-width: 0; }
+.spec-item-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-dim); }
+.spec-item-val { font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; margin-top: 3px; overflow-wrap: anywhere; }
+
+/* Energy bars */
+.energy-bars { display: grid; gap: 10px; }
+.energy-row { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 0.8rem; }
+.energy-bar-bg { height: 20px; border-radius: 4px; background: var(--bg-card-alt); overflow: hidden; }
+.energy-bar-fill { height: 100%; border-radius: 4px; }
+.energy-row-val { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Tips */
+.tip-list { list-style: none; padding: 0; margin: 0; }
+.tip-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  display: flex;
+  gap: 10px;
+}
+.tip-list li:first-child { padding-top: 0; }
+.tip-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.tip-list li::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* Timer */
+.timer-center { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 20px; }
+.timer-ring-wrap { position: relative; width: 230px; height: 230px; max-width: 100%; }
+.timer-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer-ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+.timer-ring-fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s linear, stroke 0.3s; }
+.timer-ring-fg.warning { stroke: var(--warn); }
+.timer-ring-fg.done { stroke: var(--success); }
+.timer-digits { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.timer-time { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer-label { font-size: 0.82rem; color: var(--fg-dim); margin-top: 2px; font-weight: 600; }
+.timer-end { font-size: 0.76rem; color: var(--fg-dim); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.timer-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.timer-controls .btn { min-width: 110px; }
+.timer-custom-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.timer-custom-row input { width: 76px; text-align: center; }
+.timer-custom-row span { font-size: 0.84rem; color: var(--fg-dim); }
+@keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.05) } }
+.timer-ring-wrap.pulsing { animation: pulse 1s ease-in-out 5; }
+
+/* Done overlay */
+.done-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: fadeIn 0.25s;
+}
+.done-card {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.done-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 14px;
+}
+.done-title { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+.done-sub { font-size: 0.9rem; color: var(--fg-dim); margin-bottom: 20px; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes popIn { from { transform: scale(0.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 560px) {
+  .stats-row { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 380px) {
+  .timer-ring-wrap { width: 200px; height: 200px; }
+  .timer-time { font-size: 2.2rem; }
+  .energy-row { grid-template-columns: 76px 1fr 58px; font-size: 0.74rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="3" rx="1" style="fill:var(--fg-inv)"/><circle cx="12" cy="14" r="6.5" style="fill:none;stroke:var(--fg-inv);stroke-width:2"/><circle cx="12" cy="14" r="2.5" style="fill:var(--fg-inv)"/></svg>
+  </div>
+  <div>
+    <div class="header-eyebrow">AK Business</div>
+    <div class="header-title">Premium Hoover H&#8209;Wash &amp; Dry&nbsp;500</div>
+    <div class="header-sub">HD 4106AMC/1-80 &middot; 10 kg Waschen &middot; 6 kg Trocknen</div>
+  </div>
+</header>
+
+<main>
+<!-- START -->
+<section class="panel" id="view-start" aria-labelledby="t-start">
+  <h1 class="view-title" id="t-start">Übersicht</h1>
+
+  <div class="install-card" id="install-card" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+    <div class="card-text"><strong>Als App installieren:</strong> In Safari unten auf <strong>Teilen</strong> tippen, dann <strong>„Zum Home-Bildschirm“</strong>. Danach startet die App mit eigenem Icon und funktioniert auch offline.</div>
+    <button class="install-close" id="install-close" aria-label="Hinweis schließen">&times;</button>
+  </div>
+
+  <button class="teaser" id="teaser" hidden>
+    <div>
+      <div class="teaser-time" id="teaser-time">0:00</div>
+      <div class="teaser-label" id="teaser-label">Timer läuft</div>
+    </div>
+    <span class="teaser-arrow" aria-hidden="true">&rsaquo;</span>
+  </button>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-label">Waschgänge</div>
+      <div class="stat-value" id="stat-cycles">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Trommelreinigung</div>
+      <div class="stat-value is-text" id="stat-drum">–</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Energie / Waschgang</div>
+      <div class="stat-value">0,51 <small>kWh</small></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Wasser / Waschgang</div>
+      <div class="stat-value">51 <small>Liter</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Nächste Pflege</div>
+    <div id="care-summary"></div>
+    <button class="btn btn-sm" id="btn-to-care" style="margin-top:12px;">Ganzen Pflegeplan öffnen</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Waschgänge zählen</div>
+    <div class="counter-row">
+      <div class="counter-display" id="counter-val">0</div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" id="btn-add-cycle">+1 Waschgang</button>
+        <button class="btn btn-sm" id="btn-sub-cycle" aria-label="Einen Waschgang abziehen">−1</button>
+      </div>
+    </div>
+    <div class="counter-bar"><div class="counter-fill" id="counter-fill"></div></div>
+    <div class="counter-scale"><span>Letzte Trommelreinigung</span><span>50 Waschgänge</span></div>
+    <div class="form-hint" style="margin-top:10px;">Waschprogramme, die über den Timer laufen, werden automatisch gezählt.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Energie pro 100 Durchgänge</div>
+    <div class="energy-bars">
+      <div class="energy-row">
+        <div>Nur Waschen</div>
+        <div class="energy-bar-bg"><div class="energy-bar-fill" style="width:16.6%;background:var(--accent)"></div></div>
+        <div class="energy-row-val">51 kWh</div>
+      </div>
+      <div class="energy-row">
+        <div>Waschen + Trocknen</div>
+        <div class="energy-bar-bg"><div class="energy-bar-fill" style="width:100%;background:var(--warn)"></div></div>
+        <div class="energy-row-val">308 kWh</div>
+      </div>
+    </div>
+    <div class="card-text" style="margin-top:12px;">Waschen mit Trocknen braucht rund sechsmal so viel Strom. Wenn Zeit und Platz da sind, an der Luft trocknen.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Schnelltipps</div>
+    <ul class="tip-list">
+      <li><span><strong>ECO 40-60</strong> ist das sparsamste Standardprogramm und reicht für normal verschmutzte Alltagswäsche.</span></li>
+      <li><span>Das <strong>20 °C</strong>-Programm spart bei leichter Verschmutzung bis zu 60 % Energie gegenüber 40 °C.</span></li>
+      <li><span>Nie ganz vollstopfen: Eine Hand breit Platz über der Wäsche gibt das beste Waschergebnis.</span></li>
+      <li><span>Tür und Waschmittelschublade nach dem Waschen offen lassen, damit nichts muffig wird.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- TIMER -->
+<section class="panel" id="view-timer" aria-labelledby="t-timer">
+  <h1 class="view-title" id="t-timer">Timer</h1>
+
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label" for="timer-program">Programm</label>
+      <select id="timer-program">
+        <option value="custom">Eigene Zeit eingeben</option>
+      </select>
+      <div class="timer-custom-row" id="timer-custom-inputs">
+        <input type="number" id="timer-hours" min="0" max="9" value="1" inputmode="numeric" aria-label="Stunden">
+        <span>Std</span>
+        <input type="number" id="timer-minutes" min="0" max="59" value="30" inputmode="numeric" aria-label="Minuten">
+        <span>Min</span>
+      </div>
+      <div class="form-hint">Tipp: Die Restzeit vom Display der Maschine übernehmen, die ist am genauesten.</div>
+    </div>
+  </div>
+
+  <div class="timer-center">
+    <div class="timer-ring-wrap" id="timer-ring-wrap">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+        <circle class="timer-ring-fg" id="timer-ring" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="timer-digits" aria-live="polite">
+        <div class="timer-time" id="timer-display">1:30:00</div>
+        <div class="timer-label" id="timer-status">Bereit</div>
+        <div class="timer-end" id="timer-end"></div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="btn-timer-start">Start</button>
+      <button class="btn" id="btn-timer-pause" hidden>Pause</button>
+      <button class="btn" id="btn-timer-reset" hidden>Zurücksetzen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fertig-Meldung</div>
+    <div class="card-text" id="notify-status"></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-sm" id="btn-notify" hidden>Mitteilungen erlauben</button>
+      <button class="btn btn-sm" id="btn-calendar" hidden>Erinnerung in den Kalender</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">So klappt der Alarm sicher</div>
+    <ul class="tip-list">
+      <li><span>Ist die App offen, kommen Ton und Hinweis pünktlich. Der Bildschirm bleibt dafür an, solange der Timer läuft.</span></li>
+      <li><span>Bei <strong>gesperrtem iPhone</strong> pausiert iOS Web-Apps. Tippe dann auf <strong>„Erinnerung in den Kalender“</strong>: Die Kalender-App meldet sich zur Fertig-Zeit, auch bei gesperrtem Gerät.</span></li>
+      <li><span>Öffnest du die App später wieder, rechnet der Timer richtig weiter. Er merkt sich die Endzeit, nicht nur die Sekunden.</span></li>
+      <li><span>Lautlos-Schalter aus, sonst bleibt der Alarm-Ton stumm.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROGRAMME -->
+<section class="panel" id="view-programme" aria-labelledby="t-prog">
+  <h1 class="view-title" id="t-prog">Programme</h1>
+  <div class="filter-row" role="group" aria-label="Programme filtern">
+    <button class="btn btn-sm filter-btn is-active" data-filter="all">Alle</button>
+    <button class="btn btn-sm filter-btn" data-filter="wash">Waschen</button>
+    <button class="btn btn-sm filter-btn" data-filter="dry">Trocknen</button>
+    <button class="btn btn-sm filter-btn" data-filter="combo">Waschen + Trocknen</button>
+  </div>
+  <div class="detail-pane" id="program-detail" hidden></div>
+  <div class="program-grid" id="program-list" style="margin-top:14px;"></div>
+</section>
+
+<!-- PFLEGE -->
+<section class="panel" id="view-pflege" aria-labelledby="t-care">
+  <h1 class="view-title" id="t-care">Pflege</h1>
+
+  <div class="card">
+    <div class="card-title">Pflegeplan</div>
+    <div id="maint-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Waschmittel-Dosierung</div>
+    <div class="form-group">
+      <label class="form-label" for="water-hardness">Wasserhärte</label>
+      <select id="water-hardness">
+        <option value="soft">Weich (unter 8,4 °dH)</option>
+        <option value="medium" selected>Mittel (8,4 bis 14 °dH)</option>
+        <option value="hard">Hart (über 14 °dH)</option>
+      </select>
+      <div class="form-hint">Steht auf der Website deines Wasserversorgers oder der Nebenkostenabrechnung.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="load-size">Beladung</label>
+      <select id="load-size">
+        <option value="small">Gering (bis 3 kg)</option>
+        <option value="medium" selected>Normal (3 bis 7 kg)</option>
+        <option value="full">Voll (7 bis 10 kg)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="soil-level">Verschmutzung</label>
+      <select id="soil-level">
+        <option value="light">Leicht</option>
+        <option value="normal" selected>Normal</option>
+        <option value="heavy">Stark</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="detergent-type">Waschmittel</label>
+      <select id="detergent-type">
+        <option value="liquid" selected>Flüssig</option>
+        <option value="powder">Pulver</option>
+        <option value="pods">Caps / Pods</option>
+      </select>
+    </div>
+    <div class="dosing-result" id="dosing-result"></div>
+    <div class="form-hint" style="margin-top:12px;">Richtwerte. Die Angabe auf der Waschmittelpackung hat Vorrang.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dosierungstipps</div>
+    <ul class="tip-list">
+      <li><span>Waschmittel ins Fach <strong>II</strong> (Hauptwäsche), Weichspüler ins mittlere Fach mit Blumensymbol.</span></li>
+      <li><span>Caps direkt in die Trommel legen, <strong>nie</strong> in die Schublade.</span></li>
+      <li><span>Zu viel Schaum oder Rückstände: einmal <strong>Spülen</strong> laufen lassen und künftig weniger nehmen.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- HILFE -->
+<section class="panel" id="view-hilfe" aria-labelledby="t-help">
+  <h1 class="view-title" id="t-help">Hilfe</h1>
+
+  <div class="card">
+    <div class="card-title">Fehlercodes</div>
+    <div class="form-group">
+      <label class="form-label" for="error-search">Code oder Stichwort</label>
+      <input type="search" id="error-search" placeholder="z. B. E03 oder Abpumpen" autocomplete="off" autocapitalize="characters">
+    </div>
+    <div class="error-list" id="error-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Gut zu wissen</div>
+    <ul class="tip-list">
+      <li><span><strong>H und eine Zahl</strong> im Display ist kein Fehler, sondern die Startzeitvorwahl.</span></li>
+      <li><span>Bei einem Fehler: Stecker ziehen, 5 Minuten warten, neu starten. Kommt er wieder, den Hoover-Kundendienst rufen.</span></li>
+      <li><span>Die Codes können je nach Gerätesoftware abweichen. Im Zweifel gilt die Bedienungsanleitung.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Technische Daten</div>
+    <div class="specs-grid" id="specs-grid"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Bereiche">
+  <div class="tabbar-inner">
+    <button data-view="start" aria-label="Übersicht">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      Übersicht
+    </button>
+    <button data-view="timer" aria-label="Timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      Timer
+      <span class="tab-dot" id="tab-dot" hidden></span>
+    </button>
+    <button data-view="programme" aria-label="Programme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+      Programme
+    </button>
+    <button data-view="pflege" aria-label="Pflege">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg>
+      Pflege
+    </button>
+    <button data-view="hilfe" aria-label="Hilfe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01"/></svg>
+      Hilfe
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  const APP_TITLE = 'H-Wash 500';
+  const DRUM_INTERVAL = 50;
+  const DAY = 86400000;
+
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+      catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+  };
+  const $ = (id) => document.getElementById(id);
+
+  // DATA
+  const PROGRAMS = [
+    { name: 'Baumwolle', type: 'wash', temps: [90, 60, 40, 30, 20], spin: 1400, duration: '2:35', load: 10, count: true, desc: 'Für robuste Baumwolle wie Handtücher, Bettwäsche und T-Shirts. Das Standardprogramm für Alltagswäsche.' },
+    { name: 'ECO 40-60', type: 'wash', temps: [40], spin: 1400, duration: '3:50', load: 10, count: true, desc: 'Energiesparendes Normprogramm für gemischte, normal verschmutzte Wäsche, die bei 40 bis 60 °C gewaschen werden darf. Läuft länger, verbraucht aber am wenigsten.' },
+    { name: 'Synthetik & Buntes', type: 'wash', temps: [60, 40, 30], spin: 1200, duration: '1:55', load: 5, count: true, desc: 'Für Mischgewebe, Polyester, Nylon und Buntes. Schonendere Trommelbewegung schützt die Fasern.' },
+    { name: 'Wolle & Handwäsche', type: 'wash', temps: [40, 30, 20], spin: 800, duration: '0:55', load: 2, count: true, desc: 'Sehr sanfte Bewegung für Wolle, Seide und alles mit Handwäsche-Symbol.' },
+    { name: '20 °C', type: 'wash', temps: [20], spin: 1200, duration: '1:10', load: 10, count: true, desc: 'Kaltwäsche für leicht verschmutzte Kleidung. Spart deutlich Energie und ist ideal zum Auffrischen.' },
+    { name: 'Soft Care', type: 'wash', temps: [40, 30], spin: 800, duration: '1:15', load: 4, count: true, desc: 'Extra sanft für empfindliche Teile wie Blusen, Feines und Unterwäsche.' },
+    { name: 'Hygiene', type: 'wash', temps: [60], spin: 1400, duration: '2:50', load: 8, count: true, desc: 'Hält 60 °C über längere Zeit. Für Bettwäsche, Handtücher, Babysachen und Sportkleidung.' },
+    { name: "Rapid 14'", type: 'wash', temps: [30], spin: 800, duration: '0:14', load: 1.5, count: true, desc: 'Ultrakurz für wenige, kaum getragene Teile.' },
+    { name: "Rapid 30'", type: 'wash', temps: [30], spin: 1000, duration: '0:30', load: 3, count: true, desc: 'Schnellprogramm für kleine, leicht verschmutzte Ladungen.' },
+    { name: "Rapid 44'", type: 'wash', temps: [40, 30], spin: 1200, duration: '0:44', load: 5, count: true, desc: 'Schnell und trotzdem gründlich genug für eine halbe Ladung.' },
+    { name: "All in One 59'", type: 'wash', temps: [40, 30, 20], spin: 1200, duration: '0:59', load: 6, count: true, desc: 'Gemischte Farben und Stoffe in unter einer Stunde.' },
+    { name: 'Spülen', type: 'wash', temps: [], spin: 1400, duration: '0:30', load: 10, desc: 'Zusätzlicher Spülgang mit Schleudern. Entfernt Waschmittelreste.' },
+    { name: 'Abpumpen & Schleudern', type: 'wash', temps: [], spin: 1400, duration: '0:15', load: 10, desc: 'Nur Abpumpen und Schleudern, ohne zu waschen.' },
+    { name: 'Trommelreinigung', type: 'wash', temps: [90], spin: 1400, duration: '1:30', load: 0, drum: true, desc: 'Selbstreinigung ohne Wäsche, alle 50 Waschgänge. Läuft sie über den Timer, wird sie im Pflegeplan automatisch abgehakt.' },
+    { name: 'Schranktrocken', type: 'dry', temps: [], spin: null, duration: '2:20', load: 6, desc: 'Trocknet so, dass die Wäsche direkt in den Schrank kann.' },
+    { name: 'Bügeltrocken', type: 'dry', temps: [], spin: null, duration: '1:50', load: 6, desc: 'Lässt etwas Restfeuchte, ideal zum Bügeln.' },
+    { name: 'Extra trocken', type: 'dry', temps: [], spin: null, duration: '2:50', load: 6, desc: 'Intensiv für dicke Sachen wie Handtücher und Bademäntel.' },
+    { name: "Zeittrocknen 120'", type: 'dry', temps: [], spin: null, duration: '2:00', load: 6, desc: 'Trocknet genau 120 Minuten.' },
+    { name: "Zeittrocknen 90'", type: 'dry', temps: [], spin: null, duration: '1:30', load: 6, desc: 'Trocknet genau 90 Minuten.' },
+    { name: "Zeittrocknen 60'", type: 'dry', temps: [], spin: null, duration: '1:00', load: 6, desc: 'Trocknet genau 60 Minuten.' },
+    { name: "Zeittrocknen 30'", type: 'dry', temps: [], spin: null, duration: '0:30', load: 6, desc: 'Kurz nachtrocknen oder auffrischen.' },
+    { name: 'Waschen + Trocknen', type: 'combo', temps: [40], spin: 1400, duration: '6:00', load: 6, count: true, desc: 'Wäscht und trocknet in einem Durchgang. Höchstens 6 kg, sonst wird die Wäsche nicht trocken.' }
+  ];
+  PROGRAMS.forEach((p) => {
+    const [h, m] = p.duration.split(':').map(Number);
+    p.seconds = h * 3600 + m * 60;
+  });
+
+  const MAINT = [
+    { id: 'trommel', title: 'Trommelreinigung', desc: 'Programm Trommelreinigung ohne Wäsche starten. Entfernt Bakterien, Kalk und Waschmittelreste.', cycles: DRUM_INTERVAL, label: 'alle 50 Waschgänge' },
+    { id: 'dichtung', title: 'Türdichtung', desc: 'Gummi umklappen, Haare und Fusseln entfernen. Dunkle Stellen mit Essigwasser abwischen.', days: 14, label: 'alle 2 Wochen' },
+    { id: 'filter', title: 'Flusensieb / Pumpenfilter', desc: 'Klappe unten rechts öffnen, flache Schale unterstellen, Filter herausdrehen und säubern. Verhindert Abpumpfehler.', days: 30, label: 'monatlich' },
+    { id: 'schublade', title: 'Waschmittelschublade', desc: 'Herausziehen, unter warmem Wasser ausspülen, auch den Schacht auswischen.', days: 30, label: 'monatlich' },
+    { id: 'kalk', title: 'Entkalken', desc: 'Entkalker oder 2 EL Zitronensäure ins Fach, Leerwaschgang bei mindestens 60 °C.', days: 90, label: 'alle 3 Monate' },
+    { id: 'schlauch', title: 'Schläuche prüfen', desc: 'Zu- und Ablaufschlauch auf Knicke, Risse und Tropfen prüfen, Sieb am Zulauf säubern.', days: 180, label: 'alle 6 Monate' },
+    { id: 'trockner', title: 'Nach dem Trocknen', desc: 'Flusen aus Trommel und Türdichtung entfernen, Tür offen lassen.', days: null, label: 'nach jedem Trocknen' }
+  ];
+
+  const ERRORS = [
+    { code: 'E01', problem: 'Türverriegelung', solution: 'Tür fest zudrücken. Wäsche oder Fremdkörper im Türbereich entfernen.', severity: 'high' },
+    { code: 'E02', problem: 'Wasserzulauf', solution: 'Wasserhahn offen? Zulaufschlauch geknickt? Sieb am Zulauf säubern.', severity: 'high' },
+    { code: 'E03', problem: 'Abpumpen', solution: 'Flusensieb/Pumpenfilter reinigen. Ablaufschlauch auf Knick und Verstopfung prüfen, höchstens 100 cm hoch führen.', severity: 'high' },
+    { code: 'E04', problem: 'Temperaturfühler', solution: 'Fühler defekt. Kundendienst.', severity: 'med' },
+    { code: 'E05', problem: 'Motor-Drehzahlsensor', solution: 'Neu starten. Kommt der Fehler wieder: Kundendienst.', severity: 'med' },
+    { code: 'E07', problem: 'Motor blockiert', solution: 'Trommel von Hand drehen. Überladen? Fremdkörper zwischen Trommel und Bottich?', severity: 'high' },
+    { code: 'E08', problem: 'Unwucht / Drehzahl', solution: 'Ausschalten, 5 Minuten warten, Wäsche gleichmäßiger verteilen.', severity: 'med' },
+    { code: 'E09', problem: 'Elektronik', solution: 'Steuerung gestört. Kundendienst.', severity: 'high' },
+    { code: 'E11', problem: 'Trocknen', solution: 'Flusen entfernen, nicht über 6 kg trocknen. Kommt er wieder: Kundendienst.', severity: 'med' },
+    { code: 'E13', problem: 'Wasser im Boden', solution: 'Sofort ausschalten und Stecker ziehen. Schläuche prüfen, Boden trocknen.', severity: 'high' },
+    { code: 'E14', problem: 'Heizung', solution: 'Heizstab defekt oder verkalkt. Kundendienst.', severity: 'med' },
+    { code: 'E15', problem: 'Hauptplatine', solution: 'Stecker 10 Minuten ziehen. Bleibt der Fehler: Kundendienst.', severity: 'high' },
+    { code: 'F02', problem: 'Zu viel Wasser', solution: 'Zu viel Schaum durch Überdosierung? Sonst Zulaufventil defekt: Kundendienst.', severity: 'high' },
+    { code: 'F03', problem: 'Temperaturfühler', solution: 'Fühler defekt. Kundendienst.', severity: 'med' },
+    { code: 'F04', problem: 'Heizt nicht', solution: 'Heizstab oder Anschluss defekt. Kundendienst.', severity: 'med' },
+    { code: 'F07', problem: 'Motor', solution: 'Motor oder Ansteuerung defekt. Kundendienst.', severity: 'high' },
+    { code: 'FA', problem: 'Wasserstandssensor', solution: 'Neu starten. Kommt er wieder: Kundendienst.', severity: 'med' }
+  ];
+
+  const SPECS = [
+    ['Modell', 'HD 4106AMC/1-80'],
+    ['Serie', 'H-Wash & Dry 500'],
+    ['Waschen', '10 kg'],
+    ['Trocknen', '6 kg'],
+    ['Schleudern', 'bis 1.400 U/min'],
+    ['Energieklasse', 'D (Waschtrockner)'],
+    ['Strom Waschen', '51 kWh / 100'],
+    ['Strom Kombi', '308 kWh / 100'],
+    ['Wasser', '51 l pro Waschgang'],
+    ['Geräusch', 'Klasse C'],
+    ['Maße (B×T×H)', '60 × 57,8 × 89 cm'],
+    ['Vernetzung', 'WLAN, Bluetooth, hOn']
+  ];
+
+  // HELPERS
+  const pad = (n) => String(n).padStart(2, '0');
+  function formatTime(secs) {
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+  function formatDuration(secs) {
+    const h = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
+    if (h && m) return h + ' Std ' + m + ' Min';
+    return h ? h + ' Std' : m + ' Min';
+  }
+  const clock = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const dateDE = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const todayISO = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d.toISOString(); };
+  const typeLabel = (t) => (t === 'wash' ? 'Waschen' : t === 'dry' ? 'Trocknen' : 'Kombi');
+  const badgeClass = (t) => (t === 'wash' ? 'badge-wash' : t === 'dry' ? 'badge-dry' : 'badge-combo');
+
+  // STATE
+  let cycles = Number(store.get('hoover_cycles', 0)) || 0;
+  let drumAt = Number(store.get('hoover_drum_at', 0)) || 0;
+  let maintDone = store.get('hoover_maint', {}) || {};
+
+  // NAVIGATION
+  const VIEWS = ['start', 'timer', 'programme', 'pflege', 'hilfe'];
+  const tabButtons = document.querySelectorAll('.tabbar button');
+  function showView(view, push) {
+    if (!VIEWS.includes(view)) view = 'start';
+    VIEWS.forEach((v) => $('view-' + v).classList.toggle('active', v === view));
+    tabButtons.forEach((b) => {
+      const on = b.dataset.view === view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (push && location.hash !== '#' + view) {
+      try { history.replaceState(null, '', '#' + view); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+  tabButtons.forEach((b) => b.addEventListener('click', () => showView(b.dataset.view, true)));
+  window.addEventListener('hashchange', () => showView(location.hash.slice(1), false));
+  $('btn-to-care').addEventListener('click', () => showView('pflege', true));
+  $('teaser').addEventListener('click', () => showView('timer', true));
+
+  // INSTALL HINT
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isIOS && !isStandalone && !store.get('hoover_hide_install', false)) $('install-card').hidden = false;
+  $('install-close').addEventListener('click', () => { $('install-card').hidden = true; store.set('hoover_hide_install', true); });
+
+  // MAINTENANCE
+  function maintStatus(m) {
+    if (m.cycles) {
+      const left = m.cycles - (cycles - drumAt);
+      if (left <= 0) return { level: 'danger', rank: 0, sort: left, text: 'Fällig' };
+      if (left <= 10) return { level: 'warn', rank: 1, sort: left, text: 'in ' + left + ' Waschgängen' };
+      return { level: 'ok', rank: 3, sort: left, text: 'in ' + left + ' Waschgängen' };
+    }
+    if (!m.days) return { level: '', rank: 4, sort: 0, text: m.label };
+    const last = maintDone[m.id];
+    if (!last) return { level: '', rank: 2, sort: 0, text: 'Noch nicht erfasst' };
+    const left = m.days - Math.floor((Date.now() - new Date(last).getTime()) / DAY);
+    if (left <= 0) return { level: 'danger', rank: 0, sort: left, text: left === 0 ? 'Heute fällig' : 'Seit ' + -left + (left === -1 ? ' Tag' : ' Tagen') + ' fällig' };
+    const text = left === 1 ? 'morgen' : 'in ' + left + ' Tagen';
+    return { level: left <= Math.max(3, Math.round(m.days * 0.2)) ? 'warn' : 'ok', rank: left <= Math.max(3, Math.round(m.days * 0.2)) ? 1 : 3, sort: left, text };
+  }
+
+  function markDone(id) {
+    maintDone[id] = todayISO();
+    if (id === 'trommel') { drumAt = cycles; store.set('hoover_drum_at', drumAt); }
+    store.set('hoover_maint', maintDone);
+    renderCare();
+  }
+
+  function renderCare() {
+    const list = $('maint-list');
+    list.innerHTML = '';
+    MAINT.forEach((m) => {
+      const st = maintStatus(m);
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      const last = maintDone[m.id] ? 'Zuletzt: ' + dateDE(maintDone[m.id]) : 'Noch nie abgehakt';
+      row.innerHTML =
+        '<div class="list-main">' +
+          '<div class="list-title"></div>' +
+          '<div class="list-desc"></div>' +
+          '<div class="list-meta"></div>' +
+        '</div>' +
+        '<div class="list-side"><span class="chip ' + st.level + '"></span></div>';
+      row.querySelector('.list-title').textContent = m.title;
+      row.querySelector('.list-desc').textContent = m.desc;
+      row.querySelector('.list-meta').textContent = (m.days === null ? m.label : m.label.charAt(0).toUpperCase() + m.label.slice(1) + ' · ' + last);
+      row.querySelector('.chip').textContent = st.text;
+      if (m.days !== null) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.textContent = 'Erledigt';
+        b.setAttribute('aria-label', m.title + ' als erledigt markieren');
+        b.addEventListener('click', () => markDone(m.id));
+        row.querySelector('.list-side').appendChild(b);
+      }
+      list.appendChild(row);
+    });
+
+    const summary = $('care-summary');
+    summary.innerHTML = '';
+    MAINT.filter((m) => m.days !== null)
+      .map((m) => ({ m, st: maintStatus(m) }))
+      .sort((a, b) => a.st.rank - b.st.rank || a.st.sort - b.st.sort)
+      .slice(0, 4)
+      .forEach(({ m, st }) => {
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.innerHTML = '<div class="list-main"><div class="list-title"></div></div><span class="chip ' + st.level + '"></span>';
+        row.querySelector('.list-title').textContent = m.title;
+        row.querySelector('.chip').textContent = st.text;
+        summary.appendChild(row);
+      });
+
+    renderCycles();
+  }
+
+  // CYCLES
+  function renderCycles() {
+    const since = Math.max(0, cycles - drumAt);
+    $('counter-val').textContent = cycles;
+    $('stat-cycles').textContent = cycles;
+    const pct = Math.min(since / DRUM_INTERVAL, 1) * 100;
+    const fill = $('counter-fill');
+    fill.style.width = pct + '%';
+    fill.style.background = pct < 80 ? 'var(--success)' : pct < 100 ? 'var(--warn)' : 'var(--danger)';
+    const st = maintStatus(MAINT[0]);
+    const el = $('stat-drum');
+    el.textContent = st.level === 'danger' ? 'Jetzt fällig' : st.text;
+    el.className = 'stat-value is-text ' + (st.level === 'danger' ? 'is-danger' : st.level === 'warn' ? 'is-warn' : 'is-ok');
+  }
+  function setCycles(n) {
+    cycles = Math.max(0, n);
+    if (drumAt > cycles) { drumAt = cycles; store.set('hoover_drum_at', drumAt); }
+    store.set('hoover_cycles', cycles);
+    renderCare();
+  }
+  $('btn-add-cycle').addEventListener('click', () => setCycles(cycles + 1));
+  $('btn-sub-cycle').addEventListener('click', () => setCycles(cycles - 1));
+
+  // PROGRAMS
+  let currentFilter = 'all';
+  function programMeta(p) {
+    const parts = [];
+    if (p.temps.length) parts.push(p.temps.join(' / ') + ' °C');
+    if (p.spin) parts.push('bis ' + p.spin + ' U/min');
+    parts.push(formatDuration(p.seconds));
+    if (p.load) parts.push('max. ' + String(p.load).replace('.', ',') + ' kg');
+    return parts;
+  }
+  function renderPrograms() {
+    const list = $('program-list');
+    list.innerHTML = '';
+    PROGRAMS.forEach((p, idx) => {
+      if (currentFilter !== 'all' && p.type !== currentFilter) return;
+      const btn = document.createElement('button');
+      btn.className = 'program-item';
+      btn.innerHTML = '<div><div class="program-name"></div><div class="program-meta"></div></div><span class="badge ' + badgeClass(p.type) + '">' + typeLabel(p.type) + '</span>';
+      btn.querySelector('.program-name').textContent = p.name;
+      const meta = btn.querySelector('.program-meta');
+      programMeta(p).forEach((t) => { const s = document.createElement('span'); s.textContent = t; meta.appendChild(s); });
+      btn.addEventListener('click', () => {
+        list.querySelectorAll('.program-item').forEach((i) => i.classList.remove('selected'));
+        btn.classList.add('selected');
+        showProgramDetail(idx);
+      });
+      list.appendChild(btn);
+    });
+  }
+  function showProgramDetail(idx) {
+    const p = PROGRAMS[idx];
+    const d = $('program-detail');
+    d.hidden = false;
+    const specs = [];
+    if (p.temps.length) specs.push(['Temperatur', p.temps.join(' / ') + ' °C']);
+    if (p.spin) specs.push(['Schleudern', 'bis ' + p.spin + ' U/min']);
+    specs.push(['Dauer ca.', formatDuration(p.seconds)]);
+    specs.push(['Beladung', p.load ? 'max. ' + String(p.load).replace('.', ',') + ' kg' : 'ohne Wäsche']);
+    d.innerHTML = '<h3></h3><div class="card-text"></div><div class="detail-specs"></div><button class="btn btn-primary btn-block" id="btn-detail-timer">Timer mit diesem Programm</button>';
+    d.querySelector('h3').textContent = p.name;
+    d.querySelector('.card-text').textContent = p.desc;
+    const grid = d.querySelector('.detail-specs');
+    specs.forEach(([label, val]) => {
+      const cell = document.createElement('div');
+      cell.innerHTML = '<div class="detail-spec-label"></div><div class="detail-spec-val"></div>';
+      cell.firstChild.textContent = label;
+      cell.lastChild.textContent = val;
+      grid.appendChild(cell);
+    });
+    const tb = $('btn-detail-timer');
+    if (timer && !timer.finishedAt) {
+      tb.disabled = true;
+      tb.textContent = 'Es läuft schon ein Timer';
+    }
+    tb.addEventListener('click', () => {
+      programSelect.value = String(idx);
+      onProgramChange();
+      showView('timer', true);
+    });
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  document.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      currentFilter = btn.dataset.filter;
+      $('program-detail').hidden = true;
+      renderPrograms();
+    });
+  });
+
+  // DOSING
+  function calcDosing() {
+    const hardness = $('water-hardness').value;
+    const load = $('load-size').value;
+    const soil = $('soil-level').value;
+    const type = $('detergent-type').value;
+    const base = { soft: 35, medium: 50, hard: 70 }[hardness];
+    const loadMult = { small: 0.6, medium: 1.0, full: 1.4 }[load];
+    const soilMult = { light: 0.8, normal: 1.0, heavy: 1.3 }[soil];
+    let amount = Math.round(base * loadMult * soilMult);
+    let unit = 'ml';
+    if (type === 'powder') { amount = Math.round(amount * 0.85); unit = 'g'; }
+    if (type === 'pods') {
+      amount = (load === 'full' && (soil === 'heavy' || hardness === 'hard')) ? 2 : 1;
+      unit = amount === 1 ? 'Cap' : 'Caps';
+    }
+    const softener = Math.round(30 * loadMult);
+    $('dosing-result').innerHTML =
+      '<div class="dose-card"><div class="dose-amount">' + amount + '</div><div class="dose-unit">' + unit + '</div><div class="dose-label">Waschmittel</div></div>' +
+      '<div class="dose-card"><div class="dose-amount">' + softener + '</div><div class="dose-unit">ml</div><div class="dose-label">Weichspüler</div></div>';
+  }
+  ['water-hardness', 'load-size', 'soil-level', 'detergent-type'].forEach((id) => {
+    const el = $(id);
+    const saved = store.get('hoover_dose_' + id, null);
+    if (saved && [...el.options].some((o) => o.value === saved)) el.value = saved;
+    el.addEventListener('change', () => { store.set('hoover_dose_' + id, el.value); calcDosing(); });
+  });
+
+  // ERRORS
+  function renderErrors(query) {
+    const q = (query || '').toLowerCase().trim();
+    const list = $('error-list');
+    list.innerHTML = '';
+    const hits = ERRORS.filter((e) => !q || e.code.toLowerCase().includes(q) || e.problem.toLowerCase().includes(q) || e.solution.toLowerCase().includes(q));
+    if (!hits.length) {
+      list.innerHTML = '<div class="card-text">Kein passender Code. Prüfe die Schreibweise, z. B. E03 statt E3.</div>';
+      return;
+    }
+    hits.forEach((e) => {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div class="error-code ' + (e.severity === 'high' ? 'sev-high' : 'sev-med') + '"></div><div class="list-main"><div class="list-title"></div><div class="list-desc"></div></div>';
+      row.querySelector('.error-code').textContent = e.code;
+      row.querySelector('.list-title').textContent = e.problem;
+      row.querySelector('.list-desc').textContent = e.solution;
+      list.appendChild(row);
+    });
+  }
+  $('error-search').addEventListener('input', (ev) => {
+    let v = ev.target.value;
+    const m = v.trim().match(/^([ef])0?(\d)$/i);
+    if (m) v = m[1] + '0' + m[2];
+    renderErrors(v);
+  });
+
+  // SPECS
+  $('specs-grid').innerHTML = '';
+  SPECS.forEach(([label, val]) => {
+    const cell = document.createElement('div');
+    cell.className = 'spec-item';
+    cell.innerHTML = '<div class="spec-item-label"></div><div class="spec-item-val"></div>';
+    cell.firstChild.textContent = label;
+    cell.lastChild.textContent = val;
+    $('specs-grid').appendChild(cell);
+  });
+
+  // TIMER
+  const RING_C = 2 * Math.PI * 88;
+  const ring = $('timer-ring');
+  ring.style.strokeDasharray = String(RING_C);
+  const programSelect = $('timer-program');
+  const hoursInput = $('timer-hours');
+  const minutesInput = $('timer-minutes');
+  const btnStart = $('btn-timer-start');
+  const btnPause = $('btn-timer-pause');
+  const btnReset = $('btn-timer-reset');
+
+  PROGRAMS.forEach((p, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = p.name + ' · ' + formatDuration(p.seconds);
+    programSelect.appendChild(opt);
+  });
+  programSelect.value = store.get('hoover_timer_program', '0');
+  if (!programSelect.value) programSelect.value = '0';
+
+  // timer: null | { program, total, endAt|null, remaining|null, finishedAt|null }
+  let timer = store.get('hoover_timer', null);
+  let wakeLock = null;
+  let audioCtx = null;
+
+  function selectedSeconds() {
+    if (programSelect.value === 'custom') {
+      const h = Math.min(9, Math.max(0, parseInt(hoursInput.value, 10) || 0));
+      const m = Math.min(59, Math.max(0, parseInt(minutesInput.value, 10) || 0));
+      return h * 3600 + m * 60;
+    }
+    return PROGRAMS[Number(programSelect.value)].seconds;
+  }
+  const programName = (val) => (val === 'custom' ? 'Eigener Timer' : PROGRAMS[Number(val)].name);
+  function remaining() {
+    if (!timer) return selectedSeconds();
+    if (timer.endAt) return Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+    return timer.remaining || 0;
+  }
+  const saveTimer = () => store.set('hoover_timer', timer);
+
+  function renderTimer() {
+    const total = timer ? timer.total : selectedSeconds();
+    const rem = remaining();
+    const running = !!(timer && timer.endAt);
+    const paused = !!(timer && !timer.endAt && !timer.finishedAt);
+    const done = !!(timer && timer.finishedAt);
+
+    $('timer-display').textContent = formatTime(rem);
+    ring.style.strokeDashoffset = String(total > 0 ? RING_C * (1 - rem / total) : 0);
+    ring.classList.toggle('done', done);
+    ring.classList.toggle('warning', running && rem <= 300);
+
+    const status = $('timer-status');
+    const end = $('timer-end');
+    if (running) {
+      status.textContent = rem <= 300 ? 'Gleich fertig' : programName(timer.program);
+      status.style.color = rem <= 300 ? 'var(--warn)' : 'var(--accent)';
+      end.textContent = 'fertig um ' + clock(timer.endAt) + ' Uhr';
+    } else if (paused) {
+      status.textContent = 'Pausiert';
+      status.style.color = 'var(--warn)';
+      end.textContent = programName(timer.program);
+    } else if (done) {
+      status.textContent = 'Fertig';
+      status.style.color = 'var(--success)';
+      end.textContent = 'seit ' + clock(timer.finishedAt) + ' Uhr';
+    } else {
+      status.textContent = 'Bereit';
+      status.style.color = '';
+      end.textContent = total ? 'fertig um ' + clock(Date.now() + total * 1000) + ' Uhr' : '';
+    }
+
+    btnStart.hidden = running || done;
+    btnStart.textContent = paused ? 'Weiter' : 'Start';
+    btnStart.disabled = !timer && total === 0;
+    btnPause.hidden = !running;
+    btnReset.hidden = !timer;
+    btnReset.textContent = done ? 'Neuer Timer' : 'Zurücksetzen';
+    const locked = !!timer && !done;
+    programSelect.disabled = locked;
+    hoursInput.disabled = locked;
+    minutesInput.disabled = locked;
+    if (timer) programSelect.value = timer.program;
+    $('timer-custom-inputs').hidden = programSelect.value !== 'custom';
+    $('btn-calendar').hidden = !running;
+
+    const teaser = $('teaser');
+    teaser.hidden = !timer;
+    if (timer) {
+      $('teaser-time').textContent = done ? 'Fertig' : formatTime(rem);
+      $('teaser-label').textContent = programName(timer.program) + (running ? ' · fertig um ' + clock(timer.endAt) + ' Uhr' : paused ? ' · pausiert' : ' · Wäsche rausholen');
+    }
+    $('tab-dot').hidden = !(running || done);
+
+    if (running) document.title = formatTime(rem) + ' · ' + APP_TITLE;
+    else if (done) document.title = 'Fertig · ' + APP_TITLE;
+    else document.title = APP_TITLE;
+  }
+
+  function onProgramChange() {
+    store.set('hoover_timer_program', programSelect.value);
+    renderTimer();
+  }
+  programSelect.addEventListener('change', onProgramChange);
+  hoursInput.addEventListener('input', renderTimer);
+  minutesInput.addEventListener('input', renderTimer);
+
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioCtx.createBuffer(1, 1, 22050);
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+  function playAlarm() {
+    try {
+      if (!audioCtx) unlockAudio();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = [[880, 0, 0.15], [1100, 0.2, 0.15], [880, 0.4, 0.15], [1100, 0.6, 0.15], [1320, 0.9, 0.45]];
+      const t0 = audioCtx.currentTime + 0.05;
+      for (let r = 0; r < 3; r++) {
+        notes.forEach(([f, s, d]) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const st = t0 + r * 2 + s;
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.4, st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(st);
+          o.stop(st + d + 0.05);
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (e) { wakeLock = null; }
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+
+  function sendNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'hwash-fertig', renotify: true };
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, opts)).catch(() => {});
+    } else {
+      try { new Notification(title, opts); } catch (e) {}
+    }
+  }
+
+  function showDoneOverlay(name, late) {
+    const old = document.querySelector('.done-overlay');
+    if (old) old.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'done-overlay';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-label', 'Wäsche fertig');
+    overlay.innerHTML = '<div class="done-card"><div class="done-icon" aria-hidden="true">&#10003;</div><div class="done-title">Wäsche fertig!</div><div class="done-sub"></div><button class="btn btn-primary btn-block">OK</button></div>';
+    overlay.querySelector('.done-sub').textContent = name + (late ? ' ist seit ' + clock(timer.finishedAt) + ' Uhr fertig.' : ' ist durch. Am besten gleich rausholen, dann knittert nichts.');
+    const close = () => overlay.remove();
+    overlay.querySelector('button').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.body.appendChild(overlay);
+    overlay.querySelector('button').focus();
+  }
+
+  function finishTimer() {
+    const late = Date.now() - timer.endAt > 10000;
+    timer.finishedAt = timer.endAt;
+    timer.endAt = null;
+    timer.remaining = 0;
+    saveTimer();
+    releaseWakeLock();
+
+    if (timer.program !== 'custom') {
+      const p = PROGRAMS[Number(timer.program)];
+      if (p.count) setCycles(cycles + 1);
+      if (p.drum) markDone('trommel');
+    }
+    const name = programName(timer.program);
+    if (!late) playAlarm();
+    try { if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]); } catch (e) {}
+    if (document.visibilityState !== 'visible') sendNotification('Wäsche fertig!', name + ' ist durch.');
+    showDoneOverlay(name, late);
+    if (!late) {
+      const wrap = $('timer-ring-wrap');
+      wrap.classList.remove('pulsing');
+      void wrap.offsetWidth;
+      wrap.classList.add('pulsing');
+    }
+  }
+
+  function tick() {
+    if (timer && timer.endAt && Date.now() >= timer.endAt) finishTimer();
+    renderTimer();
+  }
+
+  btnStart.addEventListener('click', () => {
+    unlockAudio();
+    if (timer && !timer.endAt && !timer.finishedAt) {
+      timer.endAt = Date.now() + timer.remaining * 1000;
+      timer.remaining = null;
+    } else {
+      const total = selectedSeconds();
+      if (!total) return;
+      timer = { program: programSelect.value, total, endAt: Date.now() + total * 1000, remaining: null, finishedAt: null };
+    }
+    saveTimer();
+    requestWakeLock();
+    renderTimer();
+    updateNotifyUI();
+  });
+  btnPause.addEventListener('click', () => {
+    if (!timer || !timer.endAt) return;
+    timer.remaining = remaining();
+    timer.endAt = null;
+    saveTimer();
+    releaseWakeLock();
+    renderTimer();
+  });
+  btnReset.addEventListener('click', () => {
+    timer = null;
+    saveTimer();
+    releaseWakeLock();
+    renderTimer();
+  });
+
+  // NOTIFICATIONS + CALENDAR
+  function updateNotifyUI() {
+    const status = $('notify-status');
+    const btn = $('btn-notify');
+    btn.hidden = true;
+    if (!('Notification' in window)) {
+      status.textContent = isIOS && !isStandalone
+        ? 'Mitteilungen gibt es erst, wenn die App über „Zum Home-Bildschirm“ installiert ist. Bis dahin kommen Ton und Hinweis in der App.'
+        : 'Dieses Gerät unterstützt keine Web-Mitteilungen. Ton und Hinweis kommen in der App.';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      status.textContent = 'Mitteilungen sind an. Wechselst du kurz in eine andere App, meldet sich H-Wash 500, sobald iOS es zulässt.';
+    } else if (Notification.permission === 'denied') {
+      status.textContent = 'Mitteilungen sind blockiert. Einschalten unter iPhone-Einstellungen > Mitteilungen > H-Wash 500.';
+    } else {
+      status.textContent = 'Erlaube Mitteilungen, damit die App sich auch meldet, wenn du gerade in einer anderen App bist.';
+      btn.hidden = false;
+    }
+  }
+  $('btn-notify').addEventListener('click', () => {
+    try {
+      const r = Notification.requestPermission(updateNotifyUI);
+      if (r && r.then) r.then(updateNotifyUI);
+    } catch (e) { updateNotifyUI(); }
+  });
+
+  function icsDate(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  $('btn-calendar').addEventListener('click', () => {
+    if (!timer || !timer.endAt) return;
+    const name = programName(timer.program);
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AKM//H-Wash 500//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + timer.endAt + '@hwash500',
+      'DTSTAMP:' + icsDate(Date.now()),
+      'DTSTART:' + icsDate(timer.endAt),
+      'DTEND:' + icsDate(timer.endAt + 15 * 60000),
+      'SUMMARY:Wäsche fertig: ' + name,
+      'DESCRIPTION:Waschmaschine ist fertig. Wäsche rausholen.',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Wäsche fertig', 'TRIGGER:PT0S', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'waesche-fertig.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      tick();
+      if (timer && timer.endAt) requestWakeLock();
+      renderCare();
+    }
+  });
+  setInterval(tick, 1000);
+
+  // OFFLINE
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  // INIT
+  renderPrograms();
+  calcDosing();
+  renderErrors('');
+  renderCare();
+  updateNotifyUI();
+  if (timer && timer.endAt && Date.now() >= timer.endAt) finishTimer();
+  renderTimer();
+  if (timer && timer.endAt) requestWakeLock();
+  showView(location.hash ? location.hash.slice(1) : (timer ? 'timer' : 'start'), false);
+})();
+</script>
+</body>
+</html>

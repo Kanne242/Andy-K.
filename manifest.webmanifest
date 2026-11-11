@@ -1,0 +1,17 @@
+{
+  "name": "AK Business · Premium Hoover H-Wash & Dry 500",
+  "short_name": "H-Wash 500",
+  "description": "Persönliche App für die Hoover H-Wash & Dry 500: Timer mit Fertig-Alarm, Programme, Dosierung, Pflegeplan und Fehlercodes.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0066cc",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
