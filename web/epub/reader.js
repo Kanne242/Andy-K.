@@ -656,8 +656,14 @@ document.addEventListener('click', async (e) => {
   const t = e.target.closest('button, a, [data-open]'); if (!t) return;
   if (t.dataset.open) return openBook(t.dataset.open);
   if (t.dataset.del) {
-    const b = await DB.getBook(t.dataset.del);
-    if (b && confirm(`„${b.title}“ aus der Bibliothek entfernen?`)) { await DB.del(b.id); renderLibrary(); }
+    // Zweimal tippen zum Entfernen (ohne Systemdialog, der in manchen Ansichten blockiert ist)
+    if (!t.classList.contains('armed')) {
+      $$('.book-del.armed').forEach((x) => { x.classList.remove('armed'); x.textContent = '✕'; });
+      t.classList.add('armed'); t.textContent = 'Entfernen?';
+      clearTimeout(t._disarm); t._disarm = setTimeout(() => { t.classList.remove('armed'); t.textContent = '✕'; }, 3500);
+      return;
+    }
+    await DB.del(t.dataset.del); renderLibrary(); toast('Buch entfernt');
     return;
   }
   if (t.dataset.href) { e.preventDefault(); closePanels(); Reader.userMoved(); rendition.display(t.dataset.href); focusReader(); return; }

@@ -48,6 +48,7 @@ body.tv .books { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .book-del { position: absolute; top: 0; left: 0; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7);
   color: #fff; font-size: .8em; opacity: 0; transition: opacity .15s; }
 .book:hover .book-del, .book-del:focus { opacity: 1; }
+.book-del.armed { width: auto; padding: 0 12px; border-radius: 15px; background: var(--accent); opacity: 1; font-weight: 600; }
 @media (hover: none) { .book-del { opacity: .85; } }
 .empty { grid-column: 1 / -1; color: var(--muted); border: 2px dashed var(--bg3); border-radius: var(--radius); padding: 40px 20px; text-align: center; }
 
