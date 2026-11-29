@@ -19,7 +19,7 @@ function toast(msg) {
  * Einstellungen
  * ========================================================================= */
 const SKEY = 'akm-reader-settings';
-const settings = Object.assign({ font: 100, theme: 'dark', family: 'serif', flow: 'paginated', rate: 1, voice: '' },
+const settings = Object.assign({ font: 100, theme: 'dark', family: 'serif', flow: 'paginated', rate: 1, voice: '@m', skipFront: true },
   (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch {} };
 
@@ -159,8 +159,14 @@ async function openBook(id) {
     console.error(e); toast('Die Datei ist beschädigt oder kein gültiges EPUB'); showLibrary(); return;
   }
   meta.opened = Date.now(); DB.putBook(meta).catch(() => {});
-  buildToc(await book.loaded.navigation.catch(() => ({ toc: [] })));
-  await createRendition(meta.cfi);
+  const nav = await book.loaded.navigation.catch(() => ({ toc: [] }));
+  if (meta.bodyStart == null) {
+    meta.bodyStart = await findBodyStart(nav).catch(() => 0);
+    DB.putBook(meta).catch(() => {});
+  }
+  buildToc(nav);
+  const first = !meta.cfi && settings.skipFront && meta.bodyStart > 0 ? book.spine.get(meta.bodyStart) : null;
+  await createRendition(meta.cfi || (first && first.href));
   $('#loading').hidden = true;
   setupLocations();
   setupMediaSession();
@@ -246,11 +252,57 @@ async function setupLocations() {
   } catch (e) { console.warn('locations', e); $('#pct').textContent = ''; }
 }
 
+/* ---------- Vorspann erkennen (Cover, Titel, Impressum, Inhalt, Widmung …) ---------- */
+const FRONT = /(cover|umschlag|titel|title|halftitle|schmutztitel|copyright|impressum|imprint|rights|\btoc\b|contents|inhalt|\bnav\b|dedication|widmung|frontmatter|front-?matter|praise|lob für|about|über (das|den|die)|ueber|buchinfo|zum buch|epigraph|motto|landmarks|colophon|kolophon|series|reihe|vorwort|preface|foreword|geleitwort|danksagung|acknowledg)/i;
+const CHAPTER = /^\s*(kapitel|chapter|teil|part|prolog|prologue|buch\s+\d|book\s+\d|\d+[\s.:)]|[IVXLC]+[\s.:)]|eins\b|erstes)/i;
+
+function tocLabelFor(href, nav) {
+  const path = href.split('#')[0];
+  let hit = null;
+  const walk = (items) => { for (const it of items || []) { if (hit) return; const p = (it.href || '').split('#')[0]; if (p && (path.endsWith(p) || p.endsWith(path))) { hit = (it.label || '').trim(); return; } walk(it.subitems); } };
+  walk(nav.toc);
+  return hit;
+}
+
+/** Index im Inhalt (spine), an dem die eigentlichen Kapitel beginnen. */
+async function findBodyStart(nav) {
+  // 1. EPUB 3: Landmarks „bodymatter“
+  const lm = (nav.landmarks || []).find((l) => /bodymatter|chapter/i.test(l.type || ''));
+  if (lm) { const sec = book.spine.get(lm.href); if (sec) return sec.index; }
+  // 2. EPUB 2: <guide><reference type="text">
+  try {
+    const opf = await book.archive.getText('/' + book.container.packagePath);
+    const m = opf && opf.match(/<reference[^>]*type=["'](?:text|start|bodymatter)["'][^>]*>/i);
+    const href = m && (m[0].match(/href=["']([^"']+)["']/) || [])[1];
+    const sec = href && book.spine.get(decodeURIComponent(href.split('#')[0]));
+    if (sec) return sec.index;
+  } catch {}
+  // 3. Heuristik: erste Seite, die nach Kapitel aussieht oder genug Text hat
+  for (let i = 0; i < Math.min(book.spine.length, 25); i++) {
+    const sec = book.spine.get(i); if (!sec || !sec.linear) continue;
+    const label = tocLabelFor(sec.href, nav) || '';
+    if (label && CHAPTER.test(label)) return i;
+    if (FRONT.test(label) || FRONT.test(sec.href + ' ' + sec.idref) || (sec.properties || []).includes('nav')) continue;
+    try {
+      const doc = await sec.load(book.load.bind(book));
+      const text = (doc.body || doc.documentElement).textContent.replace(/\s+/g, ' ').trim();
+      const head = text.slice(0, 160);
+      sec.unload();
+      if (CHAPTER.test(head)) return i;
+      if (/impressum|copyright|©|isbn|alle rechte|all rights|inhaltsverzeichnis|inhalt\b|widmung/i.test(text.slice(0, 600)) && text.length < 4000) continue;
+      if (text.length >= 600) return i;
+    } catch {}
+  }
+  return 0;
+}
+const isFront = (index) => settings.skipFront && current && current.bodyStart > 0 && index < current.bodyStart;
+
 function buildToc(nav) {
   tocFlat = [];
   const walk = (items, depth) => items.map((it) => {
     tocFlat.push({ href: it.href, label: (it.label || '').trim(), path: it.href.split('#')[0] });
-    return `<a href="#" class="focusable d${Math.min(depth, 3)}" data-href="${esc(it.href)}">${esc((it.label || '').trim())}</a>`
+    const sec = book.spine.get(it.href);
+    return `<a href="#" class="focusable d${Math.min(depth, 3)}${sec && isFront(sec.index) ? ' front' : ''}" data-href="${esc(it.href)}">${esc((it.label || '').trim())}</a>`
       + (it.subitems && it.subitems.length ? walk(it.subitems, depth + 1) : '');
   }).join('');
   $('#toc').innerHTML = (nav.toc && nav.toc.length) ? walk(nav.toc, 0) : '<p class="hint">Dieses Buch hat kein Inhaltsverzeichnis.</p>';
@@ -334,6 +386,7 @@ function syncSettingsUi() {
   $$('[data-theme]').forEach((b) => b.classList.toggle('on', b.dataset.theme === settings.theme));
   $$('[data-family]').forEach((b) => b.classList.toggle('on', b.dataset.family === settings.family));
   $$('[data-flow]').forEach((b) => b.classList.toggle('on', b.dataset.flow === settings.flow));
+  $$('[data-skip]').forEach((b) => b.classList.toggle('on', (b.dataset.skip === 'on') === settings.skipFront));
   fillVoices();
 }
 
@@ -343,26 +396,45 @@ function syncSettingsUi() {
 const synth = window.speechSynthesis;
 const audio = $('#overlay-audio');
 
+const MALE = /\b(markus|martin|yannick|viktor|conrad|killian|florian|stefan|ralf|jonas|kasper|bernd|christoph|klaus|lukas|daniel|thomas|reed|eddy|rocko|grandpa|hans|felix|max|tobias|jan)\b|-(deb|deg)-|\bmale\b|männlich/i;
+const FEMALE = /\b(anna|helena|petra|katja|hedda|amala|louisa|marlene|vicki|ingrid|elke|sandy|shelley|flo|grandma|tanja|gisela|seraphina|maja|lena|google deutsch)\b|-(dea|def|nfh)-|female|weiblich/i;
+const genderOf = (v) => (MALE.test(v.name) && !/female/i.test(v.name) ? 'm' : FEMALE.test(v.name) ? 'f' : '');
+function voiceScore(v, want) {
+  let sc = 0;
+  const g = genderOf(v);
+  if (g === want) sc += 20; else if (g) sc -= 20;
+  if (/premium|enhanced|erweitert|natural|neural|online|hd\b/i.test(v.name)) sc += 6;   // klarere Stimmen
+  if (/grandpa|grandma|rocko|bahh|bells|boing|bubbles|cellos|wobble|zarvox|whisper|jester|organ|superstar|trinoids|albert|bad news|good news/i.test(v.name)) sc -= 15; // Spaßstimmen
+  if (v.localService) sc += 1;
+  return sc;
+}
+function bookVoices() {
+  const lang = (current && current.lang || 'de').slice(0, 2).toLowerCase();
+  return synth.getVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
+}
+
 function fillVoices() {
   const sel = $('#voice'); if (!synth) { sel.innerHTML = '<option>Nicht verfügbar</option>'; sel.disabled = true; return; }
-  const lang = (current && current.lang || 'de').slice(0, 2).toLowerCase();
-  const voices = synth.getVoices().slice().sort((a, b) => {
-    const am = a.lang.toLowerCase().startsWith(lang), bm = b.lang.toLowerCase().startsWith(lang);
-    return am === bm ? a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name) : am ? -1 : 1;
-  });
-  sel.innerHTML = '<option value="">Automatisch (Sprache des Buchs)</option>'
-    + voices.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
-  sel.value = settings.voice;
+  const want = settings.voice === '@f' ? 'f' : 'm';
+  const own = bookVoices().sort((a, b) => voiceScore(b, want) - voiceScore(a, want) || a.name.localeCompare(b.name));
+  const rest = synth.getVoices().filter((v) => !own.includes(v)).sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+  const opt = (v) => `<option value="${esc(v.voiceURI)}">${{ m: '♂ ', f: '♀ ' }[genderOf(v)] || ''}${esc(v.name)} (${esc(v.lang)})</option>`;
+  sel.innerHTML = '<option value="@m">Automatisch – männliche Stimme</option><option value="@f">Automatisch – weibliche Stimme</option>'
+    + (own.length ? `<optgroup label="Sprache des Buchs">${own.map(opt).join('')}</optgroup>` : '')
+    + (rest.length ? `<optgroup label="Andere Sprachen">${rest.map(opt).join('')}</optgroup>` : '');
+  sel.value = settings.voice || '@m';
+  const v = pickVoice();
+  $('#voiceinfo').textContent = v ? `Aktiv: ${v.name}${genderOf(v) === 'm' ? ' (männlich)' : genderOf(v) === 'f' ? ' (weiblich)' : ''}` : 'Keine passende Stimme gefunden – Gerät nutzt die Standardstimme.';
 }
 if (synth) synth.addEventListener?.('voiceschanged', () => { if (!$('#settings-panel').hidden) fillVoices(); });
 
 function pickVoice() {
-  const voices = synth.getVoices();
-  if (settings.voice) { const v = voices.find((x) => x.voiceURI === settings.voice); if (v) return v; }
-  const lang = (current && current.lang || 'de').toLowerCase();
-  return voices.find((v) => v.lang.toLowerCase() === lang)
-    || voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2)) && v.localService)
-    || voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2))) || null;
+  const all = synth.getVoices();
+  if (settings.voice && settings.voice[0] !== '@') { const v = all.find((x) => x.voiceURI === settings.voice); if (v) return v; }
+  const want = settings.voice === '@f' ? 'f' : 'm';
+  const list = bookVoices();
+  if (!list.length) return null;
+  return list.slice().sort((a, b) => voiceScore(b, want) - voiceScore(a, want))[0];
 }
 
 const BLOCKS = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,dd,dt,figcaption,pre,td,th,div,section,aside';
@@ -475,6 +547,14 @@ const Reader = {
     const loc = rendition.location;
     if (!contents || !loc) return;
     const section = book.spine.get(contents.sectionIndex) || book.spine.get(loc.start.href);
+    if (isFront(section.index)) {
+      const body = book.spine.get(current.bodyStart);
+      this.moving = true;
+      try { await rendition.display(body.href); } finally { this.moving = false; }
+      if (token !== this.token) return;
+      this.sectionIndex = -1; this.queue = [];
+      return this.start();
+    }
     let queue = null, mode = 'tts';
     try { const ov = await overlayOf(section); if (ov && ov.length) { queue = ov; mode = 'overlay'; } } catch (e) { console.warn('overlay', e); }
     if (token !== this.token) return;
@@ -593,7 +673,8 @@ const Reader = {
   },
 
   async nextSection(token) {
-    const next = book.spine.get(this.sectionIndex + 1);
+    let i = this.sectionIndex + 1, next = book.spine.get(i);
+    while (next && !next.linear) next = book.spine.get(++i);
     if (!next) { this.stop(); toast('Ende des Buchs'); return; }
     this.clearHighlight();
     this.moving = true;
@@ -680,6 +761,7 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.font) { settings.font = Math.max(70, Math.min(220, settings.font + (t.dataset.font === '+' ? 10 : -10))); restyle = true; }
   if (t.dataset.theme) { settings.theme = t.dataset.theme; applyChromeTheme(); restyle = true; }
   if (t.dataset.family) { settings.family = t.dataset.family; restyle = true; }
+  if (t.dataset.skip) { settings.skipFront = t.dataset.skip === 'on'; saveSettings(); syncSettingsUi(); if (book) buildToc(await book.loaded.navigation.catch(() => ({ toc: [] }))); return; }
   if (t.dataset.rate) { settings.rate = Math.round(Math.max(0.5, Math.min(2.5, settings.rate + (t.dataset.rate === '+' ? 0.1 : -0.1))) * 10) / 10; audio.playbackRate = settings.rate; }
   if (t.dataset.flow && t.dataset.flow !== settings.flow) {
     settings.flow = t.dataset.flow; saveSettings(); syncSettingsUi();
