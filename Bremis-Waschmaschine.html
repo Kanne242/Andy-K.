@@ -1,0 +1,1634 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>H-Wash 500</title>
+<meta name="description" content="Persönliche App für die Hoover H-Wash &amp; Dry 500: Timer mit Fertig-Alarm, Programme, Dosierung, Pflegeplan und Fehlercodes.">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="H-Wash 500">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAek0lEQVR42u2deXhc1ZXgz7n3vlebSiqpJFm75H0Bs9ht2tCEJQMYTEiAkAAhhG2AJt9AJ9OTENJD0snMJMw3aZKYhIawJjQDnUwCZGNJWALYmL3B+25ZiyVLKpWqVOu7957545VkSyoLRxKqV9I7X30f34eeVU/3/d7Z7rnnINz0DrjiSj5h7hK44sLhiguHKy4crrhwuOLC4YoLhysuHK64cLjiwuGKC4crrrhwuOLC4YoLhysuHK64cLjiwuGKC4crLhyuuHC44sLhiisuHK64cLjiwuGKC4crLhyuOEKE828REXDGrTsBELlwTAwIAMYQARQRKSJFM40OjsCQMwQArR3KiXAmFkqTSkpQBB7u9/PaMoPNLO3RFZPxpFRJBQjg5YKjInIaI86CgzHUmtSgRC87a3nZBcvLPrEw2FRhVpcKjjOHDgLoiVudUeutfYk/bhp4YWssHbPAx7lgSpOTXlTHtGAQHGVSCZPdfGbVDadXntzsnyV+367u9OMbI+te7O6PWrxEKMfYUKfAIRjKuFy5qOQnX2xePS8AAESgiBCAzVCPlAA0EUO0Leaensw/PHHgD2/3swB3iLvqCDhsMm5eM+fHVzZ5BEp9eMlmg2gCrUlwBIC7nu2649/buIdpLDwfHFbe5AAyrK9+uu6eLzRxRE0kGOKsIcOO1RlDTaCJzlgUnFNu/v7tiDBYwXVHgZNgnKOMW19eW3v35xulJgDgbDZxceSTQOAMLUW3nFm17toWmVSs0EtRSDg4Q5WQq5aVrruiUWniOLsURl4xOFqKbj27+qqzqlTcKuyrUjA4EIAUeb38oWta7CVwyRh+ZzTBT65oaqjz6awuIB4Fg4Nz1El565o5y+t9UtGstSZ57YvWFPLz73+2gbK6gOq0YHAoRZ4S48tnVhMBc7f/8imPy1aEGut9qnDKgxXqj6eUOu+E0pawqYHYuC8HAUhNmoAAlKbxc4hSk71V8ZFXOjx+0UReg129ugIyBfNMC/TOIgDRZ08uJwDSMD4ZCCAYMgQE4AzttyrvlUQgGNo7duNcOWGRmpQmTTDJz7GAywAB4DMnhcDDC0V5YfZWlCQeME6bX2Jvs41PBgHc90rPM+9H+wet5krPF04NX3xSSBMc+e/sKwHh4fW9v3mnvydm1VeYl59ScfmqCqKpcXUJQEzVG4wIAKP+hHyXwPH1vvoqT0dPBg2c/pyYKIjOJElVZUZdyLCVSP6HQUAAyay+9N7dL7wdAYMBw7d2Df5qfe+tF9Wtu7xxeHHtKy1Flz+w9+nXesFAYAi7Bp/a0PfceXMeuaZF06SKQggACNAm7+3+pJ3Vp4lSoanMy686LXzZivJx+EAETeA3WEuF2XEwxUyhpp2OAsDBEJVSTRWmz2DjrI4m4gy/8qu2F96MeMKm1EBEjCES3PN0x/J6342nVypNnKF95T890/H0X3rMsKnsKxER4dFnu46r9f238+bYV04QDgKG8PePt97/u4PgYVOihZ7e0Pfdq5ruvLB2/BVgiAuqPOsVFcTpKJDPQWCK8XZPNAFn2N5v/WJDHy8zsjJn7KUiDcB8/Id/7ra3YOwrIwn5s1d7eVBYauhKTVoTD4h1Lx1KZTVjOLH3TmliCM9tid3/bJdRYXK/mPxHlAheKr716/ZNHSmGML5H4TFmXyg7vo606142dySzSQUjn6sm0gL39WYPxaTt1QPA9q50bFBqPsIwawJlYHs0e6Dfwonuc9r/6o+bBzgeDpcm+ZGKkCGz9J+2xQFAj0tHAbffHJ1h8Jks7w0igcHRFIdfKZ/B8ju2BAZDj5jsy1fqZYqmModruxRlXkevv0Nvzn7SK5sDleUmWZofcZuCIWX03zT7K0uE1sQZEsBxdb6mKg9mR1zJOWJGHV/va6owxg8Nxr0TAICrTglzH7fS2uAoGAo+iQ9DQ6CVUKFKz0UnhsjBe40OhQMBlKYSD/tfF9frhNQahhfXSmtmsO9dXE/D7r8mU+D3L6nTGa3U4StlVhPBXZc2MMQJ12fabs3SWu9jN80LGGjFLBm3ZGwSn7hlDVjVZeI3t8yvDgoi524qOfdogp3CuukTlQMpeeevOzIxaYePc6o89183d/W8gB7Ku9tXXrGqInLTvK8/2ZaISyAChIqQec/N885dGrSd1kmEV6AJrlxVsXpeyQsfRhOSYKKhLCCAhjIf/9RJoTlBMWF9NtvhGH4qXzuv5uKTyp/fNNAXs+ZWey44MVRVMnpZ7Su/fGbV2uPLnts00N2fbaz0XHBCWW2ZMSUPwP79c8PmzWdXT9Vf53AywPmHmhiC0rSw2rPwP1UfGV6O1QT2lS1h8+/Pqhr/ysnwoe2M26StJi+GOsgiOPHGh0ro7CQ5Rzza8z72KyfMB5tNVSeiKO7y2J/KbHt+szfP4YoLhysuHK64PkcRSS7yIKKRaQvMVYcgzu6y51kHRy6cAbAP1X1k2bt9KtO+fkaey3ThAKWJhsoNh8OZVFYfisu+QRlJyu4By848kKZQQNSWGkEvqykzgl4ujqDHrthjsyMimuFwEOWKhoYTHtsOpjfuHXyvNflhe2pfX6ZnUKbTGjSBPMKwcASOwmSVAdESNpfX+1Y0+U+ZGzihwWefaAWA2XCgV8xgLBSRYGg39tiwZ/Cp96Ivbot92JFSSWXXItsQoIEIyLyHn7N9/l0q6opmu3ozG7fGgAi8fEmN94xFwUtWhM5ZWmpTojThzEVkBsJBAPZWvkDsictfvh35+Ya+t/clIKPAYGAyXiIwV61ORDm3dGzrJUQAgWyop5DUtL0ztb01+bOXDi1t8F1+SsWXTgvPrfRArlpsBp7lnGlw2JspnGF3zPrXV3rue7mnuzcDAtHDuMfQmojgGCv97briI8t6mcmYBzXQts7UP/+y7QfPd33p1PBXz6tZUO2BKd3HceH4uBRG0tI/+fOhf3m+61BvBryclwiiXP3plEU6JmNePmjRvc93/3x9341nVt1xYW11UGiCmRT9zpAkmP1UOMMXtsZWfWfr7Y+3HhqUotRAgXa98ZR/nVSECCIoEop+9IfOE7+1+dENfQwBEYr3pN0MhMMuEM8ouu2JA2v+z46tnSkbC6k+ov4LMdcVI+/nI90IgmFEjK64vO5f93z23t1dMYsznBl8FL1ZkZoEw61d6esf3PfmthgLCkAcx4IMn7HTmkgRSQJ9lBINjvYn1y30KK0gc4gIZIb4zRuR9/YnH7ph7icXB+0bc+EomFiKDI5/3Dxw5b17Ykklygyp6GjF/AwBEZUilZKgAUwWChqN5WZzhSfg5U0VHjsCZgw7+rPxtGqLZtoi2Z6YpZISAMBkXDAiyNtSNhc5B8X+vuw5d21f96Xm/3J2tdJU1OmyIoZDKjI4/vSVntt+0aoZcB8/msJgCICoMwokBUqNkxcET50fPLmppKHcDAeEx8hzqoEIMooGkrIjmv2wPfHG7vi7BxKRSAYYoochYt7DJlIRMxlouvWR/ft6s//yuYaijnKLFQ6pSXC85+VDtz2yn/k4O4obiAhoY6FoUWPg0ydWrDk+1BT2CI6WoqykjKSUJY/ikaDf5MfV+U9uDFy9urprIPvS9oHfvh95d1+cNDEvtz3T0b6qJkTgAXH3Ux2W0uuuaMrx4cIxnX7GPS/33PbIfu7n+ijHwjhDZWmy1NKmwLWnzzn/+FDQy5NZPZhRRIBDm67j9EZWRMksJYgAoMwvrlpd9blVla/vjD38WvfGXTFA4Pn6I9imxygz7vndQQBcd0VjkfofokjJ+OW7/bc9vI8H8pOBCAxRJeWcCs+t59Z95qQKn8niaRVJSIZ47F1vc0kLRNtkRJMSEc9aUnrG4tKXtw/88PnOnW0J5s/TU5YALE1GmXHPMx2VQfGtC2ulouF9GReOjytqFQw37Elcc/9e7jsaGUhEKiUv+pvK2y9sqC0zYikVTcojt98mIMM6JpZSiHjO0tCp84M/fengAy93AUNmsLFeiFRkhMxv/3tbU4V57anhotMfxZTn0ASIGE2qL/xsT9rSxPP0M2EMSWqh6c7PNv/wyrllXh5JSJjSI4ecIUMYSEkg+OaFDfdes6DCL3Rajf0KApBEzMNv+fn+zZ1pwbC4RoMUFxzEEK79+f7WzpTw8bFvKmOoMyocEI/cuOj60+dEk9JSH9fLyhlqgN5Buea40BO3LF5c71cpyccYDiJAgem0vuJnexJZDc6bmzET4LANyoOv9z7zeq8IGmOjVpuMiqDx0A0LT5sf7Ilb/GMOEuxmZZGEbA57Hrlh4eKGgErIsfpDaRIBvmXX4Def7rBbzbhwTLFBYYitfdl/fLKN+4XKqzOyOhw0Hr5h4XG1/r5BaUyX9yc4xtMq5OOP3LBwcVNApfM0/5OSRNBY92zXKzvjnKHSLhxTJ0SECHc83RGLZse2TkMEkDrgYQ9cv/C4Wn80NX1k5PhgmMzqkI8/fP3C5mqvztcckhCA6L/+ql1pQiAXjikzKJzhG3sST6zv5SUij0EB0JL+x2UtJzX4+5OyIBEBZ5jI6sqAuPvKuV4PB0WjLJrSJHzi/W2xR9/oYwxlMezMFQEctuPwnT8cBJmnlwVnqJLqmrNqLjmpYjqtSV79EUupFY2Bb17UqDOajcmlaCI02fee7cpYxBHJhWPyaoMhrN8z+Px/9LMx3gZjqNJq2bySr51XF03mCRammw+OfQn5xb+tXLsqrJJylHHRBMzL97YmHnuzryjKPorD5/jRi4fAojzmQhPn+M21DQZHpckJCSaGmMjqr62pC4VMknps6gMF+9GLh+wRIi4ckwpSOMN9vZnfvR9FHx9lpzlDnVJrV4RPmx+M5ctBFcgIQjqrWyq8158xhzJ6lPJQmtDLt+wbfHF73PnKw+FwEAD88p3+TNziYzoCak2Gj9/wd9VpixxVNcEZxtLq8yvDVVVebelRt8YAQMEvNva5DunkVhlREz3+VgQMRmPUBqXV+SdWLK/3J7PKUVsWiJBVurrUuPrUKsrqUeAqIvCy338Q7R2UnKGTU2LOhcMujNh6ML21LYkmGxXAag1osCtWVVpjgkaHYJ3I6E+fWFESMpSkkTkb4IIN9Fuv7IznWHHhmIDDAQB/3hZTaT0qDGGIlFXLmwMnNfqTY15NhyiPjNSN5eY5y0KQGe0PIQIQPbs5BuDok9nOhcN+5C9uj8OYCauIAIouXF7uM5hjtyoQQRFduLwcxOguqFoTGOz13XFL5ZrsunD8FUIAjEFG0gftqbyLK3x8VUtJ2tKOLZBgiKmsPq7OHy43tRwRh9sH/vf2ZNsiWXDG8OmigoMAAPb1Zjr7s2iwI5ePIZClW6q986t8GUlOrs6UiqpKjBWNAbBGzPEje6BuUm3uTMHQFAAXjmOHgwBgR1dapdSoaRiICJKW1PgCHqadnScgAM7guHo/5CtkBKU3d6ZdzTFBzbG7JwNHCUaW1PhYMWxuKg2L5/hgbNEaAQDs7E6Dg51Sp9aQIgDArkOZ4XUcabBxQZVvqqoi8vYknpLz0AwxK3VThcf08azUMNKygGB7ezN23OvC8VdLKqvzWxyOIT+3G6dMMlpGAIODyUecQGEIWQWWAoLJtidXBEEv95gsa2lkoy1IynJ0XZhD4bBfpt09GRBspMMBpMnn4eV+ISex02Y3pfcZoAkOxnBnH3bFMasAAEwONUFaFKbaUmIIGTnxDvZ2NBvw8HBAxOMW8sPOkyYCge2RbDKrAx7mzMEajtYc6ignl00DAx42MWfUPmPiFaAJNnfjX/aythgmsiMevyYMmNBYSmfO00uriCGk5QTnSxKBx8CAyfL6R5oc7TY5Go5xpopKPUGFIRh4DNjdh3/cwXZHEAA8HErMPFfuiuCuCF9QQWsX6wVhykiQeiIqRGlQxdmQoVjPyvoNQHtPH48VCwQImNCfgme2sY0HmCTwidyP8ioh+6e7I3jvRr66SZ+7QJf7IGnlJoke65ciBEzg7kHqqdcc+Q6/A4NEhl7cA59aCgET0h/lE9jBiFcAEby+H1/YzSNJ8BtgfNTMTvunPgFE8Oo+trmbnbdA/W3jkJUZN5yxb8lvQEbBszugY4Agn2FBdxjPxLwNgTi/yvuGHEDgo5ZUKfXUZt0a42c0q2XV5DdyiNgTy4ennNv/NTkYHPb14x92sG2H0CMgYIKmY0092YgETBjMwpMf8vc66aIlel4FWQqy6vCY9CO/NIeFhPcP4iv7+I5uNZiWMHJ3niEqpRvKzYDJHDvmzdGaw2+yfI4IEmkDrfaY76F3+IJKOne+nh+mgAlKH1YGiCAYKA2dcXy7HTe0sqyCgGkfgZ+Qs4JgmLC7D3+6kZ/WpFc1Ul2QOBvxpQxBMEhZsKUb/7SH7e5DjwAPV0Q6r2/sMxiiczOkToWDAAAWVHny+KUIoPVAIl0bLmVE+/vxgXd4XSktCtOyagp6cpY+I6Etitt7cVcfpi3wGbnAdTJ3RJT7JS/tZRvaYGGYllRSbSnZzDGEeAa29+CuPjwwgAgQMEgI7IyllSVB8CMpQACQep7dxpRIOFJ1OBQOe60WVHkg32lpQBhIJG1H0iMAAA7G8UAUX90PBs9peKUhI4EhDNuRKdmHGbYymmBLN27qQpODGPpS29YYDLy2q6sBAWKJFJBG4DQmEls4xzv8JrhwHDscCABLarzMy7WmEZM6iQDZQDIlld1tIZe58vCcybAnkzOEgDleMDJ5RHxG7naGv9RgYHI4sl0HEUQHk2N9CiIAjsfVep3sljIna465lWZtuUFyRI0uAQDiYCIZT2WG50/TUE9APCJB8nFgMQqRUV9KMMLVZYhpS0figzDSs0AArYj7+PJ63/Cb4MLxV6S/NIHXYCfU+8EavYeCjGkp+wZijDm3GIKIOIeBRDKdTiMbswkgdUulpzlsuppjQu+lJgD45JIg6Hy79ogdvRGtwcnFPojQ3hMBrUc9f8YQLH36ghLnnMUqMjjsvNa5S0uZlys1qoCbgIvIQLw/nuJOVR6MYTKtDvZFgPNRd0gEgHj+8aUOdkYdDgdDIji+zrukwUfZ0bWiiEBK7+/uYY78C4jI4NDeG8mmMzjyFhFBSR0MGZ9cHAQHF3OAww81KSLO8MpVFWCNPldIRCB4W3fvQCLDueOOBtmu6J7OLmCj1QZHhIy+YHlZddBQmpycQXc0HPbphCtWVRglQqmxw3JQS2tXR7dgzlLPRGQIaO3uSyWSyEevsAYAhGtWhx1uU5wPByhNC6o9a08IUUqJPMpDtHcd6o0lxZjjCwU1iJDMyF1tnWO9DcaQ0mpxS+DcZaVE4PDOk8XRguEr51QDR50nHECt9Yd724CcUqVLRAbHLfs7Muk0jnGI7HMVt55dbXBU5PbnmJxwhprgrEXBs08o08nRvfqICIXo7x/YeuCgaRa+UR8ReQzc391/4GA3GsZotYGgMrqp0X/daWEicP7MryLQHPYSf/vCWsi3g0lEKPjO1vaOnpjHKCQfRCQ4RgfTH+zej4yNNXOMIWXU7efX+E2miJxfAFQEcNiDj85cFLz01LBKHKW3E+K7O/cOJDJmgZwPIuIMpdJvbd8rLQljDQpDlVTHLwzeeHqlpuLoc10cPoe9wfa/L6kPBA2Qo8M/AkDGLMvasGlHPJUxxHTrD5sMpfX6zTvjg4MoeB61AUAAP/hcg8GxWNrUFgccDEETLaj2fP9zDXm7BBMRcp7KZNZ/uCOeykynfbGtiU1GfzSGQowlQ3CUMevGc6vXLCstogmjRdPe2jYut55dveaUChmXgh+Fj3Rm/Yc7IvGk15gO+0JEpsB01sqRYeQhgzOUKbWgJfCDS3ODm4plzYupMb5tXB67fm5dtUem1djEue2cpjKZ1z7Ytq8rYhqI+HHtvNi/1mNgdzT+l//Y1j+Qnwy7lYgh8Mmb55X6OGAxTZ0tJjhs41IVFI/dNE8gMp23PJ2Qc0X03vbd7+1sVVqZBsKUtjkgsnOgyBhsbT24ftOOVDab15oAgEBUKfXjq5tXNvllMbSXLFY4cipa0ycXBx+8ca5MSJ5vx57sTU8h9nd0vfL+1rZD/ZyBIaYAESIiAkOAIbAnGn/1g23b9rYBIrL8JszgaEWzt19af8sZVVIV3ySv4jvUJBhKTdesDh8csO54rFWUCJWvgJuI0DASqfTbW3ftCZUurK+pCYc4Q6lylSLHWAlCkCv6YwwNgUTQOzC4q72rqy8KRLYpyYucwdEasK6/oPauS+qlJs7dGW/TyMc31tQAwR3/1spKBByND8YAMRKNvxmNlZcFm6ora8Mhv9cAAK1BE2gN4+x/ISJnuVRmJqs7e6MHuvsORQdAaRAckeXnAkEgWlHr+jVzHvpSsybizJ0OOc18KPrG+TUM4fYn2sBknOcZEm6/9yg4APQPDPZH49u8nsqykqpQWUUw4PN4TMHsucAjyvgAAEATWJIGk5noYLInOtAzEE8l04AAnA8pDMrrGCGAHJQ3r62574vNWlPRjpUt5qHDgqNU9PU1NfOqPFfftzedVuIoc4ftp2gjkrWszu6+zu4+ENxnGgGft8TrFYIHvJ7cuTWEZDprSZVIZxLpdDKTIansDk5oiCHPI7+y4RxVVoOl77qq6fbza4p64jAU+7hywVFqumxF+dz/vvS6B/dt2jvIgwYR5S06zz1RxOFnnEpnU6l0b+5J4yiNY08sBsZQfAQT9rWcoYzLmkrzgevmfuqEsmKfVV580Upe+6I0rWzyb/inpdedM0clpbZI8PHe18OPmSEKgYaBhoGGOOJjoGGgEPae+0dgASA4kiIZk2tWhDbeucwmgxc5GTMBDhhKnpZ42MPXtvzmKwvnhk0Zs0h9BCJHgnJUGT8pZ7dgB5BxWe7l91zf8txXFzVXmLJ4EuQz2awcyYc9JPySk8vPXlJ69/Nd6/58aCCaBR/nBiNNU3u6iSEwRKlJDUrDx685p/rOi+qaKky73YOYEWTMHDhgaGK00hTy8e9eXH/DJ6ruebH7odd6o/0WmMhMxhA1TYoShrnkiMpqnZWmX1xxVtU/rqk5ocEHQ7PoEGaOCJhZMqxCmsPmDz7f+A/nzHl8Y9+/vdG3pT2lpQaDgcHsN1vbVmPcrlx2HzD7iSsibRFkFTBoqfFetrL8utMrl9XlsGCInOEMW8yZBsewCrERaawwv7G29mvn17y0Pf7rd/tf2RHf0ZWWCQmIIBA4AkdbHxzOdWBu90QTkCKSpCUBEZisucrzdwtKLl1RfsHyMrt3iN3ucuZhMWPhOBIRTblKnHOXlZ67rFRq+uBAasOewfdaE5s6UwciVl9C6owGTSOaujEEjiAwFBCN5ebxdd6TG/2r5wVWNgf8npwLP7OxKDAcNC2nNhgCIBKA1vaoAlzZ4l/Z4rd/Gk2qrgGrJ271JVVX1EIGAEAaQgFRXyZKfbwuZFYFRyyRnYSdTiNCswoOTQSctfdnM5b2GtPREcuOOWGoO48msv9PyM9Dfr6k1jv+P1ea7D4L0+xY2L7Ovt4MFGgmSwHgsJuXd8dlz6BqLGc0jY3h7RaAwyGFHXkOOaZjr0QcSn0WZJUQwVK0vy8LvDBV04VJgnGOmbj1XmuCCjptBBEYAmfIGYqRH85sR7VgKt1+Z/b0ZFp7MmiygswOKQwcCAAafvthFAGKs7nvtBhfgOe2DMhEwSZtFwYOe3zmU+9FIwmnj88slDBETfDoG31gFGzmUGHgIAJusP7ezP99K4JQBFPdp/vl0cQQXtsV/2B3gnlZoZanYBtvpAm9/Hu/P9g7KBlDF49Rsasm+Pqv2wEAC3dEvGBwaAJmsIPd6VufbGPoKo/DIhVxht97ruutzTHu4wVcmUJu2StNImg8+Zee+17tMThayuUDLEUGx5d2xr/9/9p5iSjshMMC13MoTdzPv/zo/l9s7DM4SkWz1jmlITJe3zN4yY93EYIu9IRDVvAV0Qgo2DX3733w9V67PEfqWUeIbTsMjn/aFlt7985YWo2aplsQ4bDyJgfEbcA4/vbNSEfMOn1RMGAyBJCaiAABcYbubdn5WUXEEO3Sof/5+4P/+eH9GUXM5E4YmYtw0zuOWCq7VCduzWvwf+czdZesKA8M7X8Ob5vNJOFHVKVLRS9siX33d51vbothiV3M7JBn4hA47CXjqDIaLD23znf5qvILlped1Ogv9fEZqTmSWb2tM/XCltgTb0U2tSYBgfu4cpJX7iw4YKgUT2U1ZBSYbE7YbAiZ86o8YgZVThDAvt5MZ3+2LZKFlAKTMZMBotOmrzsOjmFEGKIiIkkgCWZelMtz9USCTbay9eMTh1aCacrtPKFAFMhmnFNqb0drAung7J/TywRtl167W3OzMM/higuHKy4crrhwuOLC4YoLhyuuuHC44sLhiguHKy4crrhwuOLC4YoLhysuHK64cLjiwuGKKy4crrhwuOLC4YoLhysuHK64cLjiwuGKC4crLhyuzDb5/4L8f9M5pr16AAAAAElFTkSuQmCC">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAEbklEQVR42sVWW2xUVRRd+5x779y57cyUPqCUoVQeaRsEIUZQU0WkBK36ZwQTgonx8QOGIBgT0PiBkhj1y5BoiCAajBq+5EshNbxFDIkBSkWmlFKszKMwd5jO456z/bi1SuljxoR4cr9u9jnr7LX3WmcTXjmNu7kE7vK66wDGuMiCBMAlHEEAA0pzGQCCSOeU9hiTghCgAUnCFmNCjAFARDqnljaHXmyrrXKkKUhpFoKIhgOYoTWDwAwAN4fUnmOJY10u2ZKZ77jA7V0kBemcergl1Lm52ZRUItGKsfLD7s6zaRmUo7gaIwP2eOPKaaakzm63ayD3woM1nx6JL28OLZgRVBpSoG+weOKiC0kEsMct0eDimc6mVfWdv96cnCJmhkGRoGRg36nUnuPJjnsjm/b2bl/TeF/UyWstBR26kF7/WY+sMAjkZYobnpq+aKYTsSUMmpwiQdB5ffCNlhWtITenMnk9PWJeSRXqKo2g9U9P38prBgQBQMAgKejo75lH3usS1uhSj91Ffj1DtgzZUmlurLYAxF3vSqoAxsxqc2rYHAnWmke2lKEDAJ5iAIakwxcz73537fvzaQwpALDFitbw1mcaljeHlGaeUK4TAWjAkvTBD39u2d0jK83VS+sWRB0CzvZn959OPv7Oue3rmrY+WV9UjP8GYEnaezK15ZNLjy6p3fFsU0OV5bMhltJr7dO37e/dtis2NWS83FZbthf5V0pkvA1fXG5tiexcN2eKIxNucTDrDWa9hFsMB+THa+csXDBl45e9A+mir74yAHyxfPvLYDqef70jahsik9dC0MiXLWhD0OaOGdnB4lenUhjfiyZy00MXXLvOXhR10kPKEOSYMAQMAceElJTOqYUNTuU0++AF1zeYMmrgB8fdYoVtBEwRkFxQON1PRy8LAG1NenEDmwKKRcg2Eq7nm14ZAD6h9WHjyPnszhM0t4Z6b1BXnHxlxc7In69yYxXHUjSQUg/MCmB8z52oi9rmhb758fqZq9nYjUqt2LGGTyGg6zq6kyJzK8vZobZ59cMeU3oNpCAAz91fHaq2fuvpq7RQESBPs9asNXuaKwIUCqD7cl8wYjy/pHpkS6kAfuy0sPHRmqbUtcGT5y4prYIWWSZZJtkWaa1+Oh9L9CXfXz0rWmWWbRV+tgXFL7XV/JGe/fa+nv54ena0tiZcCSDl3rp0NY5sbtvapvWP1RUVm5LKq4GflyRozW911D90T8WOA/2HLw7EYgqAtMWyueE3n57zxPyw5mFPLbWLiAiaC4o1Q2k2pPAUt7eG2ltbriQLvckCA43VVlOt5buhEKQ0E1FRMTQTje4nY0yCdh9PrJoftgwBQPz9cDbWWI011m2bJQHww/YcS0KPzBjjAyjNwpFfH09GbPnqsrpIUBINb2Ie1gcR/v3TzaldRxKfH44LR95pGDTm6EgEzioEhGEK8PgEM0Dwihp5TY5kLkfJssJQmj2vhNFLkB9cnpLVhA/hqDTGO30Sq0Bpo+P/PPz+BVv5935vTZDaAAAAAElFTkSuQmCC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: iOS-style app shell, header on top, five-tab bar fixed at the bottom, one view at a time */
+:root {
+  --bg: #f5f6f8;
+  --bg-card: #ffffff;
+  --bg-card-alt: #f0f2f5;
+  --bg-bar: rgba(255,255,255,0.92);
+  --fg: #1a1d23;
+  --fg-dim: #6b7280;
+  --fg-inv: #ffffff;
+  --accent: #0066cc;
+  --accent-soft: #e8f0fe;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --border: #e2e5ea;
+  --border-strong: #d1d5db;
+  --overlay: rgba(10,12,16,0.6);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --tabbar-h: 56px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318;
+    --bg-card: #1a1d24;
+    --bg-card-alt: #22262e;
+    --bg-bar: rgba(26,29,36,0.92);
+    --fg: #e8eaed;
+    --fg-dim: #9ca3af;
+    --fg-inv: #111318;
+    --accent: #4d9fff;
+    --accent-soft: #1a2d44;
+    --success: #4ade80;
+    --success-soft: #14301e;
+    --warn: #fbbf24;
+    --warn-soft: #302614;
+    --danger: #f87171;
+    --danger-soft: #301414;
+    --border: #2a2e36;
+    --border-strong: #3a3f48;
+    --overlay: rgba(0,0,0,0.7);
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --bg-card: #1a1d24;
+  --bg-card-alt: #22262e;
+  --bg-bar: rgba(26,29,36,0.92);
+  --fg: #e8eaed;
+  --fg-dim: #9ca3af;
+  --fg-inv: #111318;
+  --accent: #4d9fff;
+  --accent-soft: #1a2d44;
+  --success: #4ade80;
+  --success-soft: #14301e;
+  --warn: #fbbf24;
+  --warn-soft: #302614;
+  --danger: #f87171;
+  --danger-soft: #301414;
+  --border: #2a2e36;
+  --border-strong: #3a3f48;
+  --overlay: rgba(0,0,0,0.7);
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0 auto;
+  max-width: 720px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; }
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 4px;
+}
+.logo-mark {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 24px; height: 24px; }
+.header-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.header-title {
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.header-sub { font-size: 0.78rem; color: var(--fg-dim); margin-top: 1px; }
+.view-title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 18px 0 14px;
+  text-wrap: balance;
+}
+
+/* Views */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Tab bar */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  background: var(--bg-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+}
+.tabbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  height: var(--tabbar-h);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.tabbar button {
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.66rem;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+.tabbar button svg {
+  width: 24px; height: 24px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.tabbar button.active { color: var(--accent); }
+.tabbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
+.tab-dot {
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 9px);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.card-text { font-size: 0.84rem; color: var(--fg-dim); line-height: 1.5; }
+
+/* Install hint */
+.install-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.install-card svg {
+  width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px;
+  fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.install-card .card-text { color: var(--fg); }
+.install-close {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--fg-dim);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+/* Stat tiles */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  min-width: 0;
+}
+.stat-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg-dim);
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value small { font-size: 0.75rem; font-weight: 500; color: var(--fg-dim); }
+.stat-value.is-ok { color: var(--success); }
+.stat-value.is-warn { color: var(--warn); }
+.stat-value.is-danger { color: var(--danger); }
+.stat-value.is-text { font-size: 1.05rem; }
+
+/* Running timer teaser */
+.teaser {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--accent);
+  color: var(--fg-inv);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.teaser-time {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.teaser-label { font-size: 0.8rem; opacity: 0.85; }
+.teaser-arrow { margin-left: auto; font-size: 1.3rem; }
+
+/* Buttons */
+.btn {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-primary, .btn.is-active {
+  background: var(--accent);
+  color: var(--fg-inv);
+  border-color: var(--accent);
+}
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.8rem; }
+.btn-block { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Status chips */
+.chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+  background: var(--bg-card-alt);
+  color: var(--fg-dim);
+  border: 1px solid var(--border);
+}
+.chip.ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.chip.danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+/* Counter */
+.counter-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.counter-display {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+}
+.counter-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.counter-fill { height: 100%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+.counter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--fg-dim);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lists */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.list-row:last-child { border-bottom: none; padding-bottom: 0; }
+.list-row:first-child { padding-top: 0; }
+.list-main { flex: 1; min-width: 0; }
+.list-title { font-weight: 600; font-size: 0.9rem; }
+.list-desc { font-size: 0.78rem; color: var(--fg-dim); line-height: 1.45; margin-top: 3px; }
+.list-meta { font-size: 0.72rem; color: var(--fg-dim); margin-top: 5px; font-variant-numeric: tabular-nums; }
+.list-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+
+/* Programs */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.program-grid { display: grid; gap: 8px; }
+.program-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+}
+.program-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.program-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+.program-name { font-weight: 600; font-size: 0.9rem; }
+.program-meta {
+  font-size: 0.75rem;
+  color: var(--fg-dim);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.program-meta span { white-space: nowrap; }
+.badge { margin-left: auto; font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.badge-wash { background: var(--accent-soft); color: var(--accent); }
+.badge-dry { background: var(--warn-soft); color: var(--warn); }
+.badge-combo { background: var(--success-soft); color: var(--success); }
+.detail-pane {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 14px;
+}
+.detail-pane h3 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; margin: 0 0 6px; }
+.detail-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+.detail-spec-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-dim);
+}
+.detail-spec-val { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+/* Forms */
+.form-group { margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+.form-label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+.form-hint { font-size: 0.74rem; color: var(--fg-dim); margin-top: 4px; }
+select, input[type="number"], input[type="search"] {
+  font-family: var(--font-body);
+  font-size: 16px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+  width: 100%;
+}
+select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+input::placeholder { color: var(--fg-dim); }
+
+/* Dosing */
+.dosing-result { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+.dose-card { background: var(--accent-soft); border-radius: var(--radius); padding: 14px; text-align: center; min-width: 0; }
+.dose-amount { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.dose-unit { font-size: 0.78rem; font-weight: 600; color: var(--fg-dim); }
+.dose-label { font-size: 0.7rem; font-weight: 600; color: var(--fg-dim); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Error codes */
+.error-list .list-row { align-items: flex-start; }
+.error-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  width: 44px;
+  flex-shrink: 0;
+}
+.sev-high { color: var(--danger); }
+.sev-med { color: var(--warn); }
+
+/* Specs */
+.specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.spec-item { padding: 10px 12px; background: var(--bg-card-alt); border-radius: var(--radius-sm); min-width: 0; }
+.spec-item-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-dim); }
+.spec-item-val { font-family: var(--font-display); font-size: 0.95rem; font-weight: 600; margin-top: 3px; overflow-wrap: anywhere; }
+
+/* Energy bars */
+.energy-bars { display: grid; gap: 10px; }
+.energy-row { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; font-size: 0.8rem; }
+.energy-bar-bg { height: 20px; border-radius: 4px; background: var(--bg-card-alt); overflow: hidden; }
+.energy-bar-fill { height: 100%; border-radius: 4px; }
+.energy-row-val { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Tips */
+.tip-list { list-style: none; padding: 0; margin: 0; }
+.tip-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  display: flex;
+  gap: 10px;
+}
+.tip-list li:first-child { padding-top: 0; }
+.tip-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.tip-list li::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* Numbered setup steps */
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 0.86rem; line-height: 1.5; }
+.steps li::before {
+  content: counter(step);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Timer */
+.timer-center { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 20px; }
+.timer-ring-wrap { position: relative; width: 230px; height: 230px; max-width: 100%; }
+.timer-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer-ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+.timer-ring-fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s linear, stroke 0.3s; }
+.timer-ring-fg.warning { stroke: var(--warn); }
+.timer-ring-fg.done { stroke: var(--success); }
+.timer-digits { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.timer-time { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer-label { font-size: 0.82rem; color: var(--fg-dim); margin-top: 2px; font-weight: 600; }
+.timer-end { font-size: 0.76rem; color: var(--fg-dim); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.timer-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.timer-controls .btn { min-width: 110px; }
+.timer-custom-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.timer-custom-row input { width: 76px; text-align: center; }
+.timer-custom-row span { font-size: 0.84rem; color: var(--fg-dim); }
+@keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.05) } }
+.timer-ring-wrap.pulsing { animation: pulse 1s ease-in-out 5; }
+
+/* Done overlay */
+.done-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: fadeIn 0.25s;
+}
+.done-card {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+.done-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 14px;
+}
+.done-title { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+.done-sub { font-size: 0.9rem; color: var(--fg-dim); margin-bottom: 20px; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes popIn { from { transform: scale(0.85); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (min-width: 560px) {
+  .stats-row { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 380px) {
+  .timer-ring-wrap { width: 200px; height: 200px; }
+  .timer-time { font-size: 2.2rem; }
+  .energy-row { grid-template-columns: 76px 1fr 58px; font-size: 0.74rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="3" rx="1" style="fill:var(--fg-inv)"/><circle cx="12" cy="14" r="6.5" style="fill:none;stroke:var(--fg-inv);stroke-width:2"/><circle cx="12" cy="14" r="2.5" style="fill:var(--fg-inv)"/></svg>
+  </div>
+  <div>
+    <div class="header-eyebrow">AK Business</div>
+    <div class="header-title">Bremi’s H&#8209;Wash &amp; Dry&nbsp;500</div>
+    <div class="header-sub">HD 4106AMC/1-80 &middot; 10 kg Waschen &middot; 6 kg Trocknen</div>
+  </div>
+</header>
+
+<main>
+<!-- START -->
+<section class="panel active" id="view-start" aria-labelledby="t-start">
+  <h1 class="view-title" id="t-start">Übersicht</h1>
+
+  <div class="install-card" id="install-card" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+    <div class="card-text"><strong>Als App installieren:</strong> In Safari unten auf <strong>Teilen</strong> tippen, dann <strong>„Zum Home-Bildschirm“</strong>. Danach startet die App mit eigenem Icon und funktioniert auch offline.</div>
+    <button class="install-close" id="install-close" aria-label="Hinweis schließen">&times;</button>
+  </div>
+
+  <button class="teaser" id="teaser" hidden>
+    <div>
+      <div class="teaser-time" id="teaser-time">0:00</div>
+      <div class="teaser-label" id="teaser-label">Timer läuft</div>
+    </div>
+    <span class="teaser-arrow" aria-hidden="true">&rsaquo;</span>
+  </button>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-label">Waschgänge</div>
+      <div class="stat-value" id="stat-cycles">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Trommelreinigung</div>
+      <div class="stat-value is-text" id="stat-drum">–</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Energie / Waschgang</div>
+      <div class="stat-value">0,51 <small>kWh</small></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Wasser / Waschgang</div>
+      <div class="stat-value">51 <small>Liter</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Nächste Pflege</div>
+    <div id="care-summary"></div>
+    <button class="btn btn-sm" id="btn-to-care" style="margin-top:12px;">Ganzen Pflegeplan öffnen</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Waschgänge zählen</div>
+    <div class="counter-row">
+      <div class="counter-display" id="counter-val">0</div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" id="btn-add-cycle">+1 Waschgang</button>
+        <button class="btn btn-sm" id="btn-sub-cycle" aria-label="Einen Waschgang abziehen">−1</button>
+      </div>
+    </div>
+    <div class="counter-bar"><div class="counter-fill" id="counter-fill"></div></div>
+    <div class="counter-scale"><span>Letzte Trommelreinigung</span><span>50 Waschgänge</span></div>
+    <div class="form-hint" style="margin-top:10px;">Waschprogramme, die über den Timer laufen, werden automatisch gezählt.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Energie pro 100 Durchgänge</div>
+    <div class="energy-bars">
+      <div class="energy-row">
+        <div>Nur Waschen</div>
+        <div class="energy-bar-bg"><div class="energy-bar-fill" style="width:16.6%;background:var(--accent)"></div></div>
+        <div class="energy-row-val">51 kWh</div>
+      </div>
+      <div class="energy-row">
+        <div>Waschen + Trocknen</div>
+        <div class="energy-bar-bg"><div class="energy-bar-fill" style="width:100%;background:var(--warn)"></div></div>
+        <div class="energy-row-val">308 kWh</div>
+      </div>
+    </div>
+    <div class="card-text" style="margin-top:12px;">Waschen mit Trocknen braucht rund sechsmal so viel Strom. Wenn Zeit und Platz da sind, an der Luft trocknen.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Schnelltipps</div>
+    <ul class="tip-list">
+      <li><span><strong>ECO 40-60</strong> ist das sparsamste Standardprogramm und reicht für normal verschmutzte Alltagswäsche.</span></li>
+      <li><span>Das <strong>20 °C</strong>-Programm spart bei leichter Verschmutzung bis zu 60 % Energie gegenüber 40 °C.</span></li>
+      <li><span>Nie ganz vollstopfen: Eine Hand breit Platz über der Wäsche gibt das beste Waschergebnis.</span></li>
+      <li><span>Tür und Waschmittelschublade nach dem Waschen offen lassen, damit nichts muffig wird.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- TIMER -->
+<section class="panel" id="view-timer" aria-labelledby="t-timer">
+  <h1 class="view-title" id="t-timer">Timer</h1>
+
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label" for="timer-program">Programm</label>
+      <select id="timer-program">
+        <option value="custom">Eigene Zeit eingeben</option>
+      </select>
+      <div class="timer-custom-row" id="timer-custom-inputs">
+        <input type="number" id="timer-hours" min="0" max="9" value="1" inputmode="numeric" aria-label="Stunden">
+        <span>Std</span>
+        <input type="number" id="timer-minutes" min="0" max="59" value="30" inputmode="numeric" aria-label="Minuten">
+        <span>Min</span>
+      </div>
+      <div class="form-hint">Tipp: Die Restzeit vom Display der Maschine übernehmen, die ist am genauesten.</div>
+    </div>
+  </div>
+
+  <div class="timer-center">
+    <div class="timer-ring-wrap" id="timer-ring-wrap">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="timer-ring-bg" cx="100" cy="100" r="88"/>
+        <circle class="timer-ring-fg" id="timer-ring" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="timer-digits" aria-live="polite">
+        <div class="timer-time" id="timer-display">1:30:00</div>
+        <div class="timer-label" id="timer-status">Bereit</div>
+        <div class="timer-end" id="timer-end"></div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn btn-primary" id="btn-timer-start">Start</button>
+      <button class="btn" id="btn-timer-pause" hidden>Pause</button>
+      <button class="btn" id="btn-timer-reset" hidden>Zurücksetzen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Siri-Timer</div>
+    <div class="card-text">Stellt zusätzlich einen Timer in der Uhr-App. Der klingelt sicher, auch bei gesperrtem iPhone. Einmalig den Kurzbefehl „Wäsche läuft“ anlegen, die Anleitung steht unter <strong>Hilfe</strong>.</div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-primary btn-sm" id="btn-siri">Starten + Siri-Timer</button>
+      <button class="btn btn-sm" id="btn-siri-help">Anleitung</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fertig-Meldung</div>
+    <div class="card-text" id="notify-status"></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-sm" id="btn-notify" hidden>Mitteilungen erlauben</button>
+      <button class="btn btn-sm" id="btn-calendar" hidden>Erinnerung in den Kalender</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">So klappt der Alarm sicher</div>
+    <ul class="tip-list">
+      <li><span>Ist die App offen, kommen Ton und Hinweis pünktlich. Der Bildschirm bleibt dafür an, solange der Timer läuft.</span></li>
+      <li><span>Bei <strong>gesperrtem iPhone</strong> pausiert iOS Web-Apps. Dann hilft der <strong>Siri-Timer</strong> oben, oder „Hey Siri, Wäsche läuft“ direkt an der Maschine.</span></li>
+      <li><span>Öffnest du die App später wieder, rechnet der Timer richtig weiter. Er merkt sich die Endzeit, nicht nur die Sekunden.</span></li>
+      <li><span>Lautlos-Schalter aus, sonst bleibt der Alarm-Ton stumm.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROGRAMME -->
+<section class="panel" id="view-programme" aria-labelledby="t-prog">
+  <h1 class="view-title" id="t-prog">Programme</h1>
+  <div class="filter-row" role="group" aria-label="Programme filtern">
+    <button class="btn btn-sm filter-btn is-active" data-filter="all">Alle</button>
+    <button class="btn btn-sm filter-btn" data-filter="wash">Waschen</button>
+    <button class="btn btn-sm filter-btn" data-filter="dry">Trocknen</button>
+    <button class="btn btn-sm filter-btn" data-filter="combo">Waschen + Trocknen</button>
+  </div>
+  <div class="detail-pane" id="program-detail" hidden></div>
+  <div class="program-grid" id="program-list" style="margin-top:14px;"></div>
+</section>
+
+<!-- PFLEGE -->
+<section class="panel" id="view-pflege" aria-labelledby="t-care">
+  <h1 class="view-title" id="t-care">Pflege</h1>
+
+  <div class="card">
+    <div class="card-title">Pflegeplan</div>
+    <div id="maint-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Waschmittel-Dosierung</div>
+    <div class="form-group">
+      <label class="form-label" for="water-hardness">Wasserhärte</label>
+      <select id="water-hardness">
+        <option value="soft">Weich (unter 8,4 °dH)</option>
+        <option value="medium" selected>Mittel (8,4 bis 14 °dH)</option>
+        <option value="hard">Hart (über 14 °dH)</option>
+      </select>
+      <div class="form-hint">Steht auf der Website deines Wasserversorgers oder der Nebenkostenabrechnung.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="load-size">Beladung</label>
+      <select id="load-size">
+        <option value="small">Gering (bis 3 kg)</option>
+        <option value="medium" selected>Normal (3 bis 7 kg)</option>
+        <option value="full">Voll (7 bis 10 kg)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="soil-level">Verschmutzung</label>
+      <select id="soil-level">
+        <option value="light">Leicht</option>
+        <option value="normal" selected>Normal</option>
+        <option value="heavy">Stark</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="detergent-type">Waschmittel</label>
+      <select id="detergent-type">
+        <option value="liquid" selected>Flüssig</option>
+        <option value="powder">Pulver</option>
+        <option value="pods">Caps / Pods</option>
+      </select>
+    </div>
+    <div class="dosing-result" id="dosing-result"></div>
+    <div class="form-hint" style="margin-top:12px;">Richtwerte. Die Angabe auf der Waschmittelpackung hat Vorrang.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dosierungstipps</div>
+    <ul class="tip-list">
+      <li><span>Waschmittel ins Fach <strong>II</strong> (Hauptwäsche), Weichspüler ins mittlere Fach mit Blumensymbol.</span></li>
+      <li><span>Caps direkt in die Trommel legen, <strong>nie</strong> in die Schublade.</span></li>
+      <li><span>Zu viel Schaum oder Rückstände: einmal <strong>Spülen</strong> laufen lassen und künftig weniger nehmen.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- HILFE -->
+<section class="panel" id="view-hilfe" aria-labelledby="t-help">
+  <h1 class="view-title" id="t-help">Hilfe</h1>
+
+  <div class="card">
+    <div class="card-title">Fehlercodes</div>
+    <div class="form-group">
+      <label class="form-label" for="error-search">Code oder Stichwort</label>
+      <input type="search" id="error-search" placeholder="z. B. E03 oder Abpumpen" autocomplete="off" autocapitalize="characters">
+    </div>
+    <div class="error-list" id="error-list"></div>
+  </div>
+
+  <div class="card" id="siri-setup">
+    <div class="card-title">Siri-Kurzbefehl einrichten</div>
+    <div class="card-text" style="margin-bottom:12px;">Einmal anlegen, dauert etwa zwei Minuten. Danach reicht „Hey Siri, Wäsche läuft“, oder der Knopf im Timer.</div>
+    <ol class="steps">
+      <li>App <strong>Kurzbefehle</strong> öffnen und oben rechts auf <strong>+</strong> tippen.</li>
+      <li>Oben auf den Namen tippen, <strong>Umbenennen</strong> und genau <strong>Wäsche läuft</strong> eintragen. Nur mit diesem Namen findet die App den Kurzbefehl.</li>
+      <li>Aktion <strong>Wenn</strong> hinzufügen. Als Bedingung <strong>Kurzbefehleingabe</strong> und <strong>hat einen Wert</strong> wählen.</li>
+      <li>Direkt unter „Wenn“: Aktion <strong>Timer starten</strong> einfügen. Auf die Zahl tippen, <strong>Kurzbefehleingabe</strong> wählen, Einheit <strong>Minuten</strong>.</li>
+      <li>Unter <strong>Sonst</strong>: Aktion <strong>Nach Eingabe fragen</strong>, Typ <strong>Zahl</strong>, Frage „Wie viele Minuten?“. Darunter noch einmal <strong>Timer starten</strong> mit <strong>Angefragte Eingabe</strong> in Minuten.</li>
+      <li>Auf <strong>Fertig</strong> tippen. Zum Testen „Hey Siri, Wäsche läuft“ sagen und die Restzeit vom Display der Maschine nennen.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Gut zu wissen</div>
+    <ul class="tip-list">
+      <li><span><strong>H und eine Zahl</strong> im Display ist kein Fehler, sondern die Startzeitvorwahl.</span></li>
+      <li><span>Bei einem Fehler: Stecker ziehen, 5 Minuten warten, neu starten. Kommt er wieder, den Hoover-Kundendienst rufen.</span></li>
+      <li><span>Die Codes können je nach Gerätesoftware abweichen. Im Zweifel gilt die Bedienungsanleitung.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Technische Daten</div>
+    <div class="specs-grid" id="specs-grid"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabbar" aria-label="Bereiche">
+  <div class="tabbar-inner">
+    <button data-view="start" aria-label="Übersicht">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      Übersicht
+    </button>
+    <button data-view="timer" aria-label="Timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      Timer
+      <span class="tab-dot" id="tab-dot" hidden></span>
+    </button>
+    <button data-view="programme" aria-label="Programme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+      Programme
+    </button>
+    <button data-view="pflege" aria-label="Pflege">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg>
+      Pflege
+    </button>
+    <button data-view="hilfe" aria-label="Hilfe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01"/></svg>
+      Hilfe
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  const APP_TITLE = 'H-Wash 500';
+  const DRUM_INTERVAL = 50;
+  const DAY = 86400000;
+
+  const store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+      catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+  };
+  const $ = (id) => document.getElementById(id);
+
+  // DATA
+  const PROGRAMS = [
+    { name: 'Baumwolle', type: 'wash', temps: [90, 60, 40, 30, 20], spin: 1400, duration: '2:35', load: 10, count: true, desc: 'Für robuste Baumwolle wie Handtücher, Bettwäsche und T-Shirts. Das Standardprogramm für Alltagswäsche.' },
+    { name: 'ECO 40-60', type: 'wash', temps: [40], spin: 1400, duration: '3:50', load: 10, count: true, desc: 'Energiesparendes Normprogramm für gemischte, normal verschmutzte Wäsche, die bei 40 bis 60 °C gewaschen werden darf. Läuft länger, verbraucht aber am wenigsten.' },
+    { name: 'Synthetik & Buntes', type: 'wash', temps: [60, 40, 30], spin: 1200, duration: '1:55', load: 5, count: true, desc: 'Für Mischgewebe, Polyester, Nylon und Buntes. Schonendere Trommelbewegung schützt die Fasern.' },
+    { name: 'Wolle & Handwäsche', type: 'wash', temps: [40, 30, 20], spin: 800, duration: '0:55', load: 2, count: true, desc: 'Sehr sanfte Bewegung für Wolle, Seide und alles mit Handwäsche-Symbol.' },
+    { name: '20 °C', type: 'wash', temps: [20], spin: 1200, duration: '1:10', load: 10, count: true, desc: 'Kaltwäsche für leicht verschmutzte Kleidung. Spart deutlich Energie und ist ideal zum Auffrischen.' },
+    { name: 'Soft Care', type: 'wash', temps: [40, 30], spin: 800, duration: '1:15', load: 4, count: true, desc: 'Extra sanft für empfindliche Teile wie Blusen, Feines und Unterwäsche.' },
+    { name: 'Hygiene', type: 'wash', temps: [60], spin: 1400, duration: '2:50', load: 8, count: true, desc: 'Hält 60 °C über längere Zeit. Für Bettwäsche, Handtücher, Babysachen und Sportkleidung.' },
+    { name: "Rapid 14'", type: 'wash', temps: [30], spin: 800, duration: '0:14', load: 1.5, count: true, desc: 'Ultrakurz für wenige, kaum getragene Teile.' },
+    { name: "Rapid 30'", type: 'wash', temps: [30], spin: 1000, duration: '0:30', load: 3, count: true, desc: 'Schnellprogramm für kleine, leicht verschmutzte Ladungen.' },
+    { name: "Rapid 44'", type: 'wash', temps: [40, 30], spin: 1200, duration: '0:44', load: 5, count: true, desc: 'Schnell und trotzdem gründlich genug für eine halbe Ladung.' },
+    { name: "All in One 59'", type: 'wash', temps: [40, 30, 20], spin: 1200, duration: '0:59', load: 6, count: true, desc: 'Gemischte Farben und Stoffe in unter einer Stunde.' },
+    { name: 'Spülen', type: 'wash', temps: [], spin: 1400, duration: '0:30', load: 10, desc: 'Zusätzlicher Spülgang mit Schleudern. Entfernt Waschmittelreste.' },
+    { name: 'Abpumpen & Schleudern', type: 'wash', temps: [], spin: 1400, duration: '0:15', load: 10, desc: 'Nur Abpumpen und Schleudern, ohne zu waschen.' },
+    { name: 'Trommelreinigung', type: 'wash', temps: [90], spin: 1400, duration: '1:30', load: 0, drum: true, desc: 'Selbstreinigung ohne Wäsche, alle 50 Waschgänge. Läuft sie über den Timer, wird sie im Pflegeplan automatisch abgehakt.' },
+    { name: 'Schranktrocken', type: 'dry', temps: [], spin: null, duration: '2:20', load: 6, desc: 'Trocknet so, dass die Wäsche direkt in den Schrank kann.' },
+    { name: 'Bügeltrocken', type: 'dry', temps: [], spin: null, duration: '1:50', load: 6, desc: 'Lässt etwas Restfeuchte, ideal zum Bügeln.' },
+    { name: 'Extra trocken', type: 'dry', temps: [], spin: null, duration: '2:50', load: 6, desc: 'Intensiv für dicke Sachen wie Handtücher und Bademäntel.' },
+    { name: "Zeittrocknen 120'", type: 'dry', temps: [], spin: null, duration: '2:00', load: 6, desc: 'Trocknet genau 120 Minuten.' },
+    { name: "Zeittrocknen 90'", type: 'dry', temps: [], spin: null, duration: '1:30', load: 6, desc: 'Trocknet genau 90 Minuten.' },
+    { name: "Zeittrocknen 60'", type: 'dry', temps: [], spin: null, duration: '1:00', load: 6, desc: 'Trocknet genau 60 Minuten.' },
+    { name: "Zeittrocknen 30'", type: 'dry', temps: [], spin: null, duration: '0:30', load: 6, desc: 'Kurz nachtrocknen oder auffrischen.' },
+    { name: 'Waschen + Trocknen', type: 'combo', temps: [40], spin: 1400, duration: '6:00', load: 6, count: true, desc: 'Wäscht und trocknet in einem Durchgang. Höchstens 6 kg, sonst wird die Wäsche nicht trocken.' }
+  ];
+  PROGRAMS.forEach((p) => {
+    const [h, m] = p.duration.split(':').map(Number);
+    p.seconds = h * 3600 + m * 60;
+  });
+
+  const MAINT = [
+    { id: 'trommel', title: 'Trommelreinigung', desc: 'Programm Trommelreinigung ohne Wäsche starten. Entfernt Bakterien, Kalk und Waschmittelreste.', cycles: DRUM_INTERVAL, label: 'alle 50 Waschgänge' },
+    { id: 'dichtung', title: 'Türdichtung', desc: 'Gummi umklappen, Haare und Fusseln entfernen. Dunkle Stellen mit Essigwasser abwischen.', days: 14, label: 'alle 2 Wochen' },
+    { id: 'filter', title: 'Flusensieb / Pumpenfilter', desc: 'Klappe unten rechts öffnen, flache Schale unterstellen, Filter herausdrehen und säubern. Verhindert Abpumpfehler.', days: 30, label: 'monatlich' },
+    { id: 'schublade', title: 'Waschmittelschublade', desc: 'Herausziehen, unter warmem Wasser ausspülen, auch den Schacht auswischen.', days: 30, label: 'monatlich' },
+    { id: 'kalk', title: 'Entkalken', desc: 'Entkalker oder 2 EL Zitronensäure ins Fach, Leerwaschgang bei mindestens 60 °C.', days: 90, label: 'alle 3 Monate' },
+    { id: 'schlauch', title: 'Schläuche prüfen', desc: 'Zu- und Ablaufschlauch auf Knicke, Risse und Tropfen prüfen, Sieb am Zulauf säubern.', days: 180, label: 'alle 6 Monate' },
+    { id: 'trockner', title: 'Nach dem Trocknen', desc: 'Flusen aus Trommel und Türdichtung entfernen, Tür offen lassen.', days: null, label: 'nach jedem Trocknen' }
+  ];
+
+  const ERRORS = [
+    { code: 'E01', problem: 'Türverriegelung', solution: 'Tür fest zudrücken. Wäsche oder Fremdkörper im Türbereich entfernen.', severity: 'high' },
+    { code: 'E02', problem: 'Wasserzulauf', solution: 'Wasserhahn offen? Zulaufschlauch geknickt? Sieb am Zulauf säubern.', severity: 'high' },
+    { code: 'E03', problem: 'Abpumpen', solution: 'Flusensieb/Pumpenfilter reinigen. Ablaufschlauch auf Knick und Verstopfung prüfen, höchstens 100 cm hoch führen.', severity: 'high' },
+    { code: 'E04', problem: 'Temperaturfühler', solution: 'Fühler defekt. Kundendienst.', severity: 'med' },
+    { code: 'E05', problem: 'Motor-Drehzahlsensor', solution: 'Neu starten. Kommt der Fehler wieder: Kundendienst.', severity: 'med' },
+    { code: 'E07', problem: 'Motor blockiert', solution: 'Trommel von Hand drehen. Überladen? Fremdkörper zwischen Trommel und Bottich?', severity: 'high' },
+    { code: 'E08', problem: 'Unwucht / Drehzahl', solution: 'Ausschalten, 5 Minuten warten, Wäsche gleichmäßiger verteilen.', severity: 'med' },
+    { code: 'E09', problem: 'Elektronik', solution: 'Steuerung gestört. Kundendienst.', severity: 'high' },
+    { code: 'E11', problem: 'Trocknen', solution: 'Flusen entfernen, nicht über 6 kg trocknen. Kommt er wieder: Kundendienst.', severity: 'med' },
+    { code: 'E13', problem: 'Wasser im Boden', solution: 'Sofort ausschalten und Stecker ziehen. Schläuche prüfen, Boden trocknen.', severity: 'high' },
+    { code: 'E14', problem: 'Heizung', solution: 'Heizstab defekt oder verkalkt. Kundendienst.', severity: 'med' },
+    { code: 'E15', problem: 'Hauptplatine', solution: 'Stecker 10 Minuten ziehen. Bleibt der Fehler: Kundendienst.', severity: 'high' },
+    { code: 'F02', problem: 'Zu viel Wasser', solution: 'Zu viel Schaum durch Überdosierung? Sonst Zulaufventil defekt: Kundendienst.', severity: 'high' },
+    { code: 'F03', problem: 'Temperaturfühler', solution: 'Fühler defekt. Kundendienst.', severity: 'med' },
+    { code: 'F04', problem: 'Heizt nicht', solution: 'Heizstab oder Anschluss defekt. Kundendienst.', severity: 'med' },
+    { code: 'F07', problem: 'Motor', solution: 'Motor oder Ansteuerung defekt. Kundendienst.', severity: 'high' },
+    { code: 'FA', problem: 'Wasserstandssensor', solution: 'Neu starten. Kommt er wieder: Kundendienst.', severity: 'med' }
+  ];
+
+  const SPECS = [
+    ['Modell', 'HD 4106AMC/1-80'],
+    ['Serie', 'H-Wash & Dry 500'],
+    ['Waschen', '10 kg'],
+    ['Trocknen', '6 kg'],
+    ['Schleudern', 'bis 1.400 U/min'],
+    ['Energieklasse', 'D (Waschtrockner)'],
+    ['Strom Waschen', '51 kWh / 100'],
+    ['Strom Kombi', '308 kWh / 100'],
+    ['Wasser', '51 l pro Waschgang'],
+    ['Geräusch', 'Klasse C'],
+    ['Maße (B×T×H)', '60 × 57,8 × 89 cm'],
+    ['Vernetzung', 'WLAN, Bluetooth, hOn']
+  ];
+
+  // HELPERS
+  const pad = (n) => String(n).padStart(2, '0');
+  function formatTime(secs) {
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+  function formatDuration(secs) {
+    const h = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
+    if (h && m) return h + ' Std ' + m + ' Min';
+    return h ? h + ' Std' : m + ' Min';
+  }
+  const clock = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const dateDE = (iso) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const todayISO = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d.toISOString(); };
+  const typeLabel = (t) => (t === 'wash' ? 'Waschen' : t === 'dry' ? 'Trocknen' : 'Kombi');
+  const badgeClass = (t) => (t === 'wash' ? 'badge-wash' : t === 'dry' ? 'badge-dry' : 'badge-combo');
+
+  // STATE
+  let cycles = Number(store.get('hoover_cycles', 0)) || 0;
+  let drumAt = Number(store.get('hoover_drum_at', 0)) || 0;
+  let maintDone = store.get('hoover_maint', {}) || {};
+
+  // NAVIGATION
+  const VIEWS = ['start', 'timer', 'programme', 'pflege', 'hilfe'];
+  const tabButtons = document.querySelectorAll('.tabbar button');
+  function showView(view, push) {
+    if (!VIEWS.includes(view)) view = 'start';
+    VIEWS.forEach((v) => $('view-' + v).classList.toggle('active', v === view));
+    tabButtons.forEach((b) => {
+      const on = b.dataset.view === view;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (push && location.hash !== '#' + view) {
+      try { history.replaceState(null, '', '#' + view); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+  tabButtons.forEach((b) => b.addEventListener('click', () => showView(b.dataset.view, true)));
+  window.addEventListener('hashchange', () => showView(location.hash.slice(1), false));
+  $('btn-to-care').addEventListener('click', () => showView('pflege', true));
+  $('teaser').addEventListener('click', () => showView('timer', true));
+
+  // INSTALL HINT
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isIOS && !isStandalone && !store.get('hoover_hide_install', false)) $('install-card').hidden = false;
+  $('install-close').addEventListener('click', () => { $('install-card').hidden = true; store.set('hoover_hide_install', true); });
+
+  // MAINTENANCE
+  function maintStatus(m) {
+    if (m.cycles) {
+      const left = m.cycles - (cycles - drumAt);
+      if (left <= 0) return { level: 'danger', rank: 0, sort: left, text: 'Fällig' };
+      if (left <= 10) return { level: 'warn', rank: 1, sort: left, text: 'in ' + left + ' Waschgängen' };
+      return { level: 'ok', rank: 3, sort: left, text: 'in ' + left + ' Waschgängen' };
+    }
+    if (!m.days) return { level: '', rank: 4, sort: 0, text: m.label };
+    const last = maintDone[m.id];
+    if (!last) return { level: '', rank: 2, sort: 0, text: 'Noch nicht erfasst' };
+    const left = m.days - Math.floor((Date.now() - new Date(last).getTime()) / DAY);
+    if (left <= 0) return { level: 'danger', rank: 0, sort: left, text: left === 0 ? 'Heute fällig' : 'Seit ' + -left + (left === -1 ? ' Tag' : ' Tagen') + ' fällig' };
+    const text = left === 1 ? 'morgen' : 'in ' + left + ' Tagen';
+    return { level: left <= Math.max(3, Math.round(m.days * 0.2)) ? 'warn' : 'ok', rank: left <= Math.max(3, Math.round(m.days * 0.2)) ? 1 : 3, sort: left, text };
+  }
+
+  function markDone(id) {
+    maintDone[id] = todayISO();
+    if (id === 'trommel') { drumAt = cycles; store.set('hoover_drum_at', drumAt); }
+    store.set('hoover_maint', maintDone);
+    renderCare();
+  }
+
+  function renderCare() {
+    const list = $('maint-list');
+    list.innerHTML = '';
+    MAINT.forEach((m) => {
+      const st = maintStatus(m);
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      const last = maintDone[m.id] ? 'Zuletzt: ' + dateDE(maintDone[m.id]) : 'Noch nie abgehakt';
+      row.innerHTML =
+        '<div class="list-main">' +
+          '<div class="list-title"></div>' +
+          '<div class="list-desc"></div>' +
+          '<div class="list-meta"></div>' +
+        '</div>' +
+        '<div class="list-side"><span class="chip ' + st.level + '"></span></div>';
+      row.querySelector('.list-title').textContent = m.title;
+      row.querySelector('.list-desc').textContent = m.desc;
+      row.querySelector('.list-meta').textContent = (m.days === null ? m.label : m.label.charAt(0).toUpperCase() + m.label.slice(1) + ' · ' + last);
+      row.querySelector('.chip').textContent = st.text;
+      if (m.days !== null) {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm';
+        b.textContent = 'Erledigt';
+        b.setAttribute('aria-label', m.title + ' als erledigt markieren');
+        b.addEventListener('click', () => markDone(m.id));
+        row.querySelector('.list-side').appendChild(b);
+      }
+      list.appendChild(row);
+    });
+
+    const summary = $('care-summary');
+    summary.innerHTML = '';
+    MAINT.filter((m) => m.days !== null)
+      .map((m) => ({ m, st: maintStatus(m) }))
+      .sort((a, b) => a.st.rank - b.st.rank || a.st.sort - b.st.sort)
+      .slice(0, 4)
+      .forEach(({ m, st }) => {
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.innerHTML = '<div class="list-main"><div class="list-title"></div></div><span class="chip ' + st.level + '"></span>';
+        row.querySelector('.list-title').textContent = m.title;
+        row.querySelector('.chip').textContent = st.text;
+        summary.appendChild(row);
+      });
+
+    renderCycles();
+  }
+
+  // CYCLES
+  function renderCycles() {
+    const since = Math.max(0, cycles - drumAt);
+    $('counter-val').textContent = cycles;
+    $('stat-cycles').textContent = cycles;
+    const pct = Math.min(since / DRUM_INTERVAL, 1) * 100;
+    const fill = $('counter-fill');
+    fill.style.width = pct + '%';
+    fill.style.background = pct < 80 ? 'var(--success)' : pct < 100 ? 'var(--warn)' : 'var(--danger)';
+    const st = maintStatus(MAINT[0]);
+    const el = $('stat-drum');
+    el.textContent = st.level === 'danger' ? 'Jetzt fällig' : st.text;
+    el.className = 'stat-value is-text ' + (st.level === 'danger' ? 'is-danger' : st.level === 'warn' ? 'is-warn' : 'is-ok');
+  }
+  function setCycles(n) {
+    cycles = Math.max(0, n);
+    if (drumAt > cycles) { drumAt = cycles; store.set('hoover_drum_at', drumAt); }
+    store.set('hoover_cycles', cycles);
+    renderCare();
+  }
+  $('btn-add-cycle').addEventListener('click', () => setCycles(cycles + 1));
+  $('btn-sub-cycle').addEventListener('click', () => setCycles(cycles - 1));
+
+  // PROGRAMS
+  let currentFilter = 'all';
+  function programMeta(p) {
+    const parts = [];
+    if (p.temps.length) parts.push(p.temps.join(' / ') + ' °C');
+    if (p.spin) parts.push('bis ' + p.spin + ' U/min');
+    parts.push(formatDuration(p.seconds));
+    if (p.load) parts.push('max. ' + String(p.load).replace('.', ',') + ' kg');
+    return parts;
+  }
+  function renderPrograms() {
+    const list = $('program-list');
+    list.innerHTML = '';
+    PROGRAMS.forEach((p, idx) => {
+      if (currentFilter !== 'all' && p.type !== currentFilter) return;
+      const btn = document.createElement('button');
+      btn.className = 'program-item';
+      btn.innerHTML = '<div><div class="program-name"></div><div class="program-meta"></div></div><span class="badge ' + badgeClass(p.type) + '">' + typeLabel(p.type) + '</span>';
+      btn.querySelector('.program-name').textContent = p.name;
+      const meta = btn.querySelector('.program-meta');
+      programMeta(p).forEach((t) => { const s = document.createElement('span'); s.textContent = t; meta.appendChild(s); });
+      btn.addEventListener('click', () => {
+        list.querySelectorAll('.program-item').forEach((i) => i.classList.remove('selected'));
+        btn.classList.add('selected');
+        showProgramDetail(idx);
+      });
+      list.appendChild(btn);
+    });
+  }
+  function showProgramDetail(idx) {
+    const p = PROGRAMS[idx];
+    const d = $('program-detail');
+    d.hidden = false;
+    const specs = [];
+    if (p.temps.length) specs.push(['Temperatur', p.temps.join(' / ') + ' °C']);
+    if (p.spin) specs.push(['Schleudern', 'bis ' + p.spin + ' U/min']);
+    specs.push(['Dauer ca.', formatDuration(p.seconds)]);
+    specs.push(['Beladung', p.load ? 'max. ' + String(p.load).replace('.', ',') + ' kg' : 'ohne Wäsche']);
+    d.innerHTML = '<h3></h3><div class="card-text"></div><div class="detail-specs"></div><button class="btn btn-primary btn-block" id="btn-detail-timer">Timer mit diesem Programm</button>';
+    d.querySelector('h3').textContent = p.name;
+    d.querySelector('.card-text').textContent = p.desc;
+    const grid = d.querySelector('.detail-specs');
+    specs.forEach(([label, val]) => {
+      const cell = document.createElement('div');
+      cell.innerHTML = '<div class="detail-spec-label"></div><div class="detail-spec-val"></div>';
+      cell.firstChild.textContent = label;
+      cell.lastChild.textContent = val;
+      grid.appendChild(cell);
+    });
+    const tb = $('btn-detail-timer');
+    if (timer && !timer.finishedAt) {
+      tb.disabled = true;
+      tb.textContent = 'Es läuft schon ein Timer';
+    }
+    tb.addEventListener('click', () => {
+      programSelect.value = String(idx);
+      onProgramChange();
+      showView('timer', true);
+    });
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  document.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      currentFilter = btn.dataset.filter;
+      $('program-detail').hidden = true;
+      renderPrograms();
+    });
+  });
+
+  // DOSING
+  function calcDosing() {
+    const hardness = $('water-hardness').value;
+    const load = $('load-size').value;
+    const soil = $('soil-level').value;
+    const type = $('detergent-type').value;
+    const base = { soft: 35, medium: 50, hard: 70 }[hardness];
+    const loadMult = { small: 0.6, medium: 1.0, full: 1.4 }[load];
+    const soilMult = { light: 0.8, normal: 1.0, heavy: 1.3 }[soil];
+    let amount = Math.round(base * loadMult * soilMult);
+    let unit = 'ml';
+    if (type === 'powder') { amount = Math.round(amount * 0.85); unit = 'g'; }
+    if (type === 'pods') {
+      amount = (load === 'full' && (soil === 'heavy' || hardness === 'hard')) ? 2 : 1;
+      unit = amount === 1 ? 'Cap' : 'Caps';
+    }
+    const softener = Math.round(30 * loadMult);
+    $('dosing-result').innerHTML =
+      '<div class="dose-card"><div class="dose-amount">' + amount + '</div><div class="dose-unit">' + unit + '</div><div class="dose-label">Waschmittel</div></div>' +
+      '<div class="dose-card"><div class="dose-amount">' + softener + '</div><div class="dose-unit">ml</div><div class="dose-label">Weichspüler</div></div>';
+  }
+  ['water-hardness', 'load-size', 'soil-level', 'detergent-type'].forEach((id) => {
+    const el = $(id);
+    const saved = store.get('hoover_dose_' + id, null);
+    if (saved && [...el.options].some((o) => o.value === saved)) el.value = saved;
+    el.addEventListener('change', () => { store.set('hoover_dose_' + id, el.value); calcDosing(); });
+  });
+
+  // ERRORS
+  function renderErrors(query) {
+    const q = (query || '').toLowerCase().trim();
+    const list = $('error-list');
+    list.innerHTML = '';
+    const hits = ERRORS.filter((e) => !q || e.code.toLowerCase().includes(q) || e.problem.toLowerCase().includes(q) || e.solution.toLowerCase().includes(q));
+    if (!hits.length) {
+      list.innerHTML = '<div class="card-text">Kein passender Code. Prüfe die Schreibweise, z. B. E03 statt E3.</div>';
+      return;
+    }
+    hits.forEach((e) => {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div class="error-code ' + (e.severity === 'high' ? 'sev-high' : 'sev-med') + '"></div><div class="list-main"><div class="list-title"></div><div class="list-desc"></div></div>';
+      row.querySelector('.error-code').textContent = e.code;
+      row.querySelector('.list-title').textContent = e.problem;
+      row.querySelector('.list-desc').textContent = e.solution;
+      list.appendChild(row);
+    });
+  }
+  $('error-search').addEventListener('input', (ev) => {
+    let v = ev.target.value;
+    const m = v.trim().match(/^([ef])0?(\d)$/i);
+    if (m) v = m[1] + '0' + m[2];
+    renderErrors(v);
+  });
+
+  // SPECS
+  $('specs-grid').innerHTML = '';
+  SPECS.forEach(([label, val]) => {
+    const cell = document.createElement('div');
+    cell.className = 'spec-item';
+    cell.innerHTML = '<div class="spec-item-label"></div><div class="spec-item-val"></div>';
+    cell.firstChild.textContent = label;
+    cell.lastChild.textContent = val;
+    $('specs-grid').appendChild(cell);
+  });
+
+  // TIMER
+  const RING_C = 2 * Math.PI * 88;
+  const ring = $('timer-ring');
+  ring.style.strokeDasharray = String(RING_C);
+  const programSelect = $('timer-program');
+  const hoursInput = $('timer-hours');
+  const minutesInput = $('timer-minutes');
+  const btnStart = $('btn-timer-start');
+  const btnPause = $('btn-timer-pause');
+  const btnReset = $('btn-timer-reset');
+
+  PROGRAMS.forEach((p, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = p.name + ' · ' + formatDuration(p.seconds);
+    programSelect.appendChild(opt);
+  });
+  programSelect.value = store.get('hoover_timer_program', '0');
+  if (!programSelect.value) programSelect.value = '0';
+
+  // timer: null | { program, total, endAt|null, remaining|null, finishedAt|null }
+  let timer = store.get('hoover_timer', null);
+  let wakeLock = null;
+  let audioCtx = null;
+
+  function selectedSeconds() {
+    if (programSelect.value === 'custom') {
+      const h = Math.min(9, Math.max(0, parseInt(hoursInput.value, 10) || 0));
+      const m = Math.min(59, Math.max(0, parseInt(minutesInput.value, 10) || 0));
+      return h * 3600 + m * 60;
+    }
+    return PROGRAMS[Number(programSelect.value)].seconds;
+  }
+  const programName = (val) => (val === 'custom' ? 'Eigener Timer' : PROGRAMS[Number(val)].name);
+  function remaining() {
+    if (!timer) return selectedSeconds();
+    if (timer.endAt) return Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+    return timer.remaining || 0;
+  }
+  const saveTimer = () => store.set('hoover_timer', timer);
+
+  function renderTimer() {
+    const total = timer ? timer.total : selectedSeconds();
+    const rem = remaining();
+    const running = !!(timer && timer.endAt);
+    const paused = !!(timer && !timer.endAt && !timer.finishedAt);
+    const done = !!(timer && timer.finishedAt);
+
+    $('timer-display').textContent = formatTime(rem);
+    ring.style.strokeDashoffset = String(total > 0 ? RING_C * (1 - rem / total) : 0);
+    ring.classList.toggle('done', done);
+    ring.classList.toggle('warning', running && rem <= 300);
+
+    const status = $('timer-status');
+    const end = $('timer-end');
+    if (running) {
+      status.textContent = rem <= 300 ? 'Gleich fertig' : programName(timer.program);
+      status.style.color = rem <= 300 ? 'var(--warn)' : 'var(--accent)';
+      end.textContent = 'fertig um ' + clock(timer.endAt) + ' Uhr';
+    } else if (paused) {
+      status.textContent = 'Pausiert';
+      status.style.color = 'var(--warn)';
+      end.textContent = programName(timer.program);
+    } else if (done) {
+      status.textContent = 'Fertig';
+      status.style.color = 'var(--success)';
+      end.textContent = 'seit ' + clock(timer.finishedAt) + ' Uhr';
+    } else {
+      status.textContent = 'Bereit';
+      status.style.color = '';
+      end.textContent = total ? 'fertig um ' + clock(Date.now() + total * 1000) + ' Uhr' : '';
+    }
+
+    btnStart.hidden = running || done;
+    btnStart.textContent = paused ? 'Weiter' : 'Start';
+    btnStart.disabled = !timer && total === 0;
+    btnPause.hidden = !running;
+    btnReset.hidden = !timer;
+    btnReset.textContent = done ? 'Neuer Timer' : 'Zurücksetzen';
+    const locked = !!timer && !done;
+    programSelect.disabled = locked;
+    hoursInput.disabled = locked;
+    minutesInput.disabled = locked;
+    if (timer) programSelect.value = timer.program;
+    $('timer-custom-inputs').hidden = programSelect.value !== 'custom';
+    $('btn-calendar').hidden = !running;
+    $('btn-siri').hidden = done;
+    $('btn-siri').textContent = running ? 'Siri-Timer stellen' : paused ? 'Weiter + Siri-Timer' : 'Starten + Siri-Timer';
+
+    const teaser = $('teaser');
+    teaser.hidden = !timer;
+    if (timer) {
+      $('teaser-time').textContent = done ? 'Fertig' : formatTime(rem);
+      $('teaser-label').textContent = programName(timer.program) + (running ? ' · fertig um ' + clock(timer.endAt) + ' Uhr' : paused ? ' · pausiert' : ' · Wäsche rausholen');
+    }
+    $('tab-dot').hidden = !(running || done);
+
+    if (running) document.title = formatTime(rem) + ' · ' + APP_TITLE;
+    else if (done) document.title = 'Fertig · ' + APP_TITLE;
+    else document.title = APP_TITLE;
+  }
+
+  function onProgramChange() {
+    store.set('hoover_timer_program', programSelect.value);
+    renderTimer();
+  }
+  programSelect.addEventListener('change', onProgramChange);
+  hoursInput.addEventListener('input', renderTimer);
+  minutesInput.addEventListener('input', renderTimer);
+
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioCtx.createBuffer(1, 1, 22050);
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (e) {}
+  }
+  function playAlarm() {
+    try {
+      if (!audioCtx) unlockAudio();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = [[880, 0, 0.15], [1100, 0.2, 0.15], [880, 0.4, 0.15], [1100, 0.6, 0.15], [1320, 0.9, 0.45]];
+      const t0 = audioCtx.currentTime + 0.05;
+      for (let r = 0; r < 3; r++) {
+        notes.forEach(([f, s, d]) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const st = t0 + r * 2 + s;
+          o.type = 'sine';
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.4, st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(st);
+          o.stop(st + d + 0.05);
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      }
+    } catch (e) { wakeLock = null; }
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+
+  function sendNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = { body, icon: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAf60lEQVR42u2deXRc1ZH/q+re16vUWi3JklcZLxiDAwTHODCEELYkkEyWCeAsvwDhRw7hN5N1QmaSTGYyZ2aSXzi/BJNhcgLZh0wyk4QMISEZEjAEMBgwwdh4k2zZsmRrV6+v3723fn+8lmyklmTZMurXut+jczjHPHW3Xn9e3aq6dasQbtkKVlYnK7K3wMoCZGUBsrIAWVmArKwsQFYWICsLkJUFyMrKAmRlAbKyAFlZgKysLEBWFiArC5CVBcjKygJkZQGysgBZWYCsLEBWVhYgKwuQlQXIygJkZWUBsrIAWZW4ZIA+KwIAApb198EAwMAWoJnkBkEgMoA2DIrZcDkTRAiEQiACmCD8rbLEbyYias8oVwMCRkR1pWyodMrV9iDAYFb3JT2VUaAZQkRhgf6TYwGa7mpFhDqnQZmGhsjb1lRdtSaxpiXakHDqKiSWKUAAkMzqo8Peju7c/+wY/vX2ob0Hs4BAMcnMzKX5TZVegykiNJohq85dXnnbpQ3vPK+6Li5h7inrmV+/NHTPYz2/2zYIDgmHStAUlRxAQqDO6nCIPn9t819f3SQJYcSGIyIWfOkydKV55D8M4Jsb/28HgO8/1feZ/zh4pD8vKqTWbAGaeEEVqNJq1YLY9z6ydN2SODNoZlEAZ86JAYxhABCEBwfyH75v/yPbBmWlVKXEEJWU7VEptbY1vvmOVeuWxD3NiCBpjtLjW1lBKAiV4YU1od9+YsWfb6hTQ54UaAEq4vfojF7bGv/dJ1fOq5DKsCPmKjjjDTOhv4j/563L/vyN9SqlRMncnJIAiBBAmZpK+fPbl8+rkNrw6PJvVTDPVHD/7r+ldU1rXGc1lcYtKgmAENHkzKYPLF5aF/I0C0vPBI+ZYQ5L/P5NS6VEMIwWIP/Z0mn1jg11N6yrtSvXlPdKGT53YeyOa5tNpiSM0OwDxIZFiP7h2mYGsOxMzRCiYfj05U0NDWHtmVmPMGjWHymTMxedWXl2S5QZTnDxYoYTT8tO6+IAhGYIhrkyQu+7oBZyetaX+xLwgQzfuKEeRnIeU10L2jAi+E+emvRXpnVxsMJ7BvhfG+owImY9N02zeyO05liV8+YzE34kPyU9hCAIUzk9kFJ+fMszcfEpwD/DO53KTL3n5VudcxZElzdHOW9m1wbN5h4TIei8WbU4tqDaYYbJb4Q2LAif2Z/+6q+6nmzPuJ5ZWhe6/sK6T1zeyCM4ntzFp0IPIcCMuiF+/oJ5ilc1hiXh+qXx3e1pCqOZvUV6NgFCRNC8tD7MAIZZTHzPfCB+8tzAB/91n+saCBMg9A17W18Z3rwn9V+3LkM8Vms2rYtPkZ4D/fl/+u/DT+xLayzUgp20NUYGB+HSFZV3XNPclJCTM+QDc0ZDGJhhzlogQADDKxvDCJP5uYaZCPccdW+6t91lcCql782QRBGTD2zu+dKC6N9f2+xzM62LT4UeBGjrcd/0lV0HO7MQmSlPAF/anXx4x/Ajn17ZXOWYSawyAgCsbIoA4eyGCLPvRIemKu8xBhDgvj/2poY8J0KeZj+w0gaUNlQh73msZzinBSHz9C4++dQDMyJ86j8PHezMhmtDFKIZ+sFwXXhXW+rzD3QiwpTeUFjaPBBMHWP7zvWW9jQ6aMxYS8ASewa93UfcUVt14hef9AcWhENZ/dieJMVFXhnDMFM/njIUl7/bOewqI6by+kshPRGYUxk0aWpkjLswrYtPOh9z+h5/Ck4FQgAA8vNDG5ZXsMdEY40TKm6scVY2RhiAEKd18Umjow0nIuKK1VUmpcOS/HzBqf4gEoIjyaTUW8+uCktSpbHbFXiAiIAZbtpQX1MX8rLakUgIiCAIJYJJqb+8rLEiTMYw4vQuPpX4kRm+8u4FK1vjuT7XuEZn9an+5LRxjdvrnrs68ffXNBsGEQQ7FIBaY0LUhhfXhX5wS+sNd+8bHvIgLABBK6M98/4rGj97VZPhgqs0rYtPJYPFDAtqnM2fXfW133Rv3pPUcKqHuRBAArzlzMQnrmqqjoopU0EWoGlIEGrDb1tT9dQXVt/5m67Ne9O5vFneEL7hwrqbLqr37zWe1MWn4gMxQ0Ol/Jf3LjgdgUVQvKDAnHYQhIZh9fzItz+8VGlWmiMhGk3oncrFp8iQnjQFOl0FrgY8SMdlCMEwMLMUKAUaBsMT1i5O6+JTYUjO7FZG0CrAA3beyt978jcNCKeIpKZ1sdWcAGjU3zxxL2ZaF1uVYRhvZQGysgBZWZWND3T6xCM7lP7pdBz5R/Srl07zFpgFKKjE+DvzhIV9j0KAPtGvMGhm3zUnxDke281RgHxo/A4YeFyE7yo+Muxl86ZryBtMq0LakSESoqV1IUdgc7UTcej4bI02zABztgPEnANoNKPop4/zml85nNt6IP1cR+blrlx7r3s0qXJ5A8qAOm53ixDCJAU2VcpFNaFVTZFzF8XOWxxbuyAaD4tRkgBgrh2rnUMAacOI6GcUkzn9+53JX/1p6NE9yT1HcpAzwAACQBIIBAQKEYZxjMVSig/15g8dcZ98eRgYIIwL6sIXnVFx1ZqqK85KzK9yRt+I5kzWUs4ddHzb8PyBzPee7P3FC4MdR3JgABwEh2SFHPGHmBkYwHCRgj9EQAcxVDAymvlQX/7HXb0/fry3pi50zZqq92+ou3x1Qow0xZoL1qjMAfK3w/wv8rcvD3/t4e5HdiZ1VkFEUEzSSCfUEzxzWIDqOLDIQQxJABhIq+8/1vP9P/Ze0FrxV1c0vm9drb+h669+FqCgGh5BCIi/fyX5z7/q+t32ITAMESETjjZsDJuZANTnCQWKCqmZn92X2nh38v8+XPGpK5tueEMtAKiy7lZTngD5LosgbO/Lf/5nh370dD8oQ1GBiNrw6WgRxwzKzwVECQFfaE9vvHvvd5+o/vK7WtYtjfuYlSVFslwNj0C894nev/7Jwb7+PFZICkltptdmAV+9eJ2oTTIAwBQmRPzdi4OP7hr+3Nub//aaZonlaYrKbStDGRaEA1l9w7fabr5nX19Wy4TDJ3CC3c8G+fXtfjrRP1A22tzj+Mr5KUMs/8y8iEuF+KX/OHjpP7+y+6grCVXZtdmnMqNHEm5pT6//8o77N/eKSgcFTr5g+fX2hMiajat1WumMMq5hxWGHQg6GHAyHCJiNa3RG6bTSWcWKR35xClsIALLKeeKV4fX/sOOnzw1IQs1lxZAsM3oeeHHwum/uy+WNTEzRDpcQAcF4Ruc1CKiuCrXWR1Y0Rc9oiCysCUVDoinh+CG9IOhNqVRWdye9fUezu7tz+3pyRwZcrRgkUoh812qiwE1pFjE5kNN/8fU9d35g8ccvb9SGy2YPpEwA8jQ7Ajc92nP7fe0YERQRk9BDhMxsXA2Gmxsib15V/YZlFWsXxOsrnLDjp3CAmT1d2PBigIU1YSIUCIiQVzyYUTsOZ55pTz3yytCezowf3AmaECNtGAVSXH7iu/v39bqbrl9UYMgCVCK2xxG46dGjt9+3X8SEmbhXlb/imKwCxA0rEu86v+7iFYl5lY42kPVMzjOZfAEaePW36wKPHlVHxGiI3rg88aZV1bde2rSlLfmL5/sffnlQZxREBBEWfXd/C9apcu5+sAsB7vIZCn7COvAAKc1S4N2P9ozSM5GPIQi1q4HhwpVVN17cePHyhBSYdnV/WsHIvvpE5ysKlRyjFoUh5WpmLQgvXVV92ZnVL3Skv/PEkd+8NGBcI6LCTHDy3tPsVDmbHuwCgLuuX1QGcZkMuu2RAh/409DH7mufhB6/iEen1RktsY9f2fyW1dWIkMwZZibCk9hwKJQHIQDAcFYBwJqW2DduaN26P3Xnw53P7B6GsCAq3vepwNAvD8+vCX3uqib/AbBR2OzkeyThswfS19+9V0QmpIfIj7DMhy5t+sltq644qybl6uGs9sPyU//q/MA+kzeDGfW6hfHv3bzijncucgBMfsIOmEqzUx36m3/v+MGWfimCHdsHFSBmQMRkztzwb+3ZvAFRvN+PIDQ5XRUW/+8Dy7547UJCGMoqQpzxbU4fx3ReZ/Pmlkuafvi/VyyZF9EZVfSNGEAxU1jc+t39O7tzcmTXzAL0GpofZkK4+Qf793akZbR4s1JBqLNq+fzoj25dee3amr60Mub01uv4jlRv0jt3YcX9H1158VnVOj0BQwwoMZPV13+rLZM3JTtPrjwB8hev7z7V95PHemTCKRqxC4E6q1a0xL9z84rlDZG+lHrNBv9IgcM5VRkW93xw2ZvX1upU8fk62rCMiRd3JT/3QKeg2WyUObcAMgyI2NGf/6v7O2gS25NRy1vi9920vDYmhnP6NXZUBaGrjNJ818all76uVqWK2yGtWVY6X3+o+7HdyUnSSBagmfV+mBA+87POof48OTT+uSVC7eplzbHv3LS8NiYzeTMroTIhKgNK86aNrZecU6MzanxPGQbwe0h97P6DJjgdOQIMkL/T/vje1E+f7BMVRTYrEAGUScTk129onVch0/nZHAZACMqAMfC19y1Z1hIzbpHxKNqwjIrte1P/trmHMHgRWcAA8m//Fx44bJQp+sASoFH8pXctXj0/OpzVs56mIwRXmYqQ+Np1S6NhAbpIZzRjGEP0j7/qSrlGIAbLF6JgmR8i/MOu5KMvDYm4HO8x+K7Pxj9rfOfa2r6UKpEEnSBM5vQ5LbHPXrPQuHp87skwiDB1Hs7e+8deRAjWdn2QAPKDqC8/1FU0Y0iI2tWLW2Kfurx5KFtCQyH9uKw/rTauq5/IGTKGMSy++tvuTH7q7r4WoJNL/AAhvHgo89iOYSwefDEwfOrK5oqIKMH+poiYV/zpK1ticQl67MczDBSizsO5X2wbBIAAhWOBAYgNA8C3H+/V2SJ+MRGYnLlgReKK1dXDE+R/Z90ZSrv6rObYO19fb3LFhw0iwj2bezBQBzmCARADSIEp1/xs2xBERJF6CQYg+MjFjf4gldKUIEy7+kMXzotVSjPOCGnDEBFb9qR2ducIA7O5EQyAfGIeeWX4cFdWODTm5gpEds3rlyf+bHkimdMlW2ODCFnPLG+IvOO8Oi5mhITAfFr9dOsAnNj4PQvQNCwQADz44hAWG27ECGz4vefXSVHqMTAhuorffV4dRWg8In63h4e2D0FwztgHAyBB6Cr+w+4kOzRmzwgRjGcaGiKXrKhKu4ZK+74TQiav1zTHzm+tZNeMMZaGGUL4p47M/r48IgTCBgUAIG0YAXZ159qP5NAZ6xwQIuTNZauqGiqlp03pP7bM4Eh829k1wGOTiswgBGWT6sm2FJzCPCELUJH1a2tH2uSMKLadBAIvXFapg+J1IuY8Pn9R3IkVyYUiAjA/3ZY+9pdbgGaEoOcOZMaPd0QEo0xVlbN2QTyXN4EoUUcE1zNL6yMrmqIwbmQuM4DEFzsyDEBBcIMCMa0HmeHlzuz4skMEAI+X1kfmVTie5qDsZhvmmEOr50dB85gaJWYGQXt63IxrCANgg6j0rQ8heNrs78uDJB7rQSMYXtUUDcuAFWQxwpnzo+NDSsMAEo8kVXfSg9KYSRhwgBgAoHtYHUl6xQufEZY3RGY8eTjSfNPvMDTDlgARlIbWeRF0aHwpKyGanG7vcQsGqbQVjGM9OWVyHsM4k87MILClJqzNzFRj8cioJUkg8VifX8WgDMzYqChAT5vGREiGyFOMr/67EAE0p10TCDdalrwFYkA8POiBZygkxqxTzECEsRDNyPplGCRBxIG8hsEc9GVQGz8LBXUxro5ASEBOgTIzsFfFDBGJEYc8T41h3w/EOvrzgQjESh4gAADoSynwGMOvuqH+tHknTE1VjtJ8KqbBMAiEyjD0ZeCZQ7T9CB4cxKyC0R51UQkLq3lNI69pNHUxyOQL1QEnv4QZronL+gqZTHk4fmlmOJr0ArE4BGMJkzQZHuaUJsADAMQcSOfh4d309EHsSqIjQBI4dGwJczW80oMvdeP8Sly/kC9cZOIhyHojBuNk33oSuxmUI8/BAIincClOkiHDEJIgELZ14a9306EhjEioDBc8IT7ujQkhLCEiYSCLP9+Bz3bi1SvM2vmsGfLqZEyRPzsRT/ZPtgBN+3ZP8hwjYtSBIQV0wvbA//4qQnBoGB/aRS91oyBIhAth14QGA0ASJMLQk8bvPCfObuK3rjQLEpz1prGi+a8TdSCvQU1c9xaUco5gABQPEYwr9GQAJPA8vvcZ/aF14dZqpRlzyu98MAWLMQdyCh7cRY+1UVZBzAEGOJHNEP8yR0BIwJ+6cU+vuKTVvGmpiTmQ8Qq2anJ0IhIEwZ4++sV20z2sQRQv/akIkwVoJvJUiACwpD4EYZqgRMbs7TX3PINnN4gLF/EZdawM5PXYbQ8eWYmiDiDA9iP40G7qGMSoAzFn2o+7j0LMAc3w0C56sQuvWWXWNDIDuCOu95h3R4CQBEmwtw+f7sBt3TSc1dro8fVvzACEKxojY1/FAnTScgRKgUqNrwZCYGbjOQRPd+ALh+kNC80bFnJLgh0B2rwq8BEIGQ92HsVnDtG2LkSAitBka9aJrIP+i/Sk8dtbxevm87oFprWWx7+sIFAGOofw6YO45SC5GhIRQOOxNlh0vwIhJK0TPRPyF6PmKqexUnb25mlcOQcwD6UzALXxEDDA4/vp2UPQUsVnzuNltexvJxFC0oX9A7i7Dw8NoWGIOjPmZxgGRwAAPH8Yt3WJBVW8oo4XVHF1tGAFDcO+ftzThx2DmPUg6kCcGBGHMzk2GqUcE4z5ta2t88KjBtgCdAoAATBDSNLCmlDnkRyGxt5uQBpOZ7QB3zrFQ2AY9g/gvj50xIjBQtAGlAGHICxPPmqbMhfAAJ1DuH8ABYKkY+uXp4EIwqLw8XzTNZTOQJF9DDCK66uc+QnnVHIEr52PEYQQjAnhzPmR8cc6/Tx1MpvLK+P/L5+MsIR4CBwCQYX5O2EJFSHw8TtNAY6/axaSUBGCqDPy1gQOQTwEEXns4yGiNjCUTgPSOIuLoHhpfSgREcwBmI4YmIKy8xbHgYv5C4S5nDuYyhAd23r0KeHjfp1HtkVP+6flYw7Q6AcY89ZIkM55Q+kMEI6rLwDQZu2CGGIwTocFACD/KXz94hiESBcZwYRgTO/QcFAaDTKzJBhIpVXeQ6JijwuuWxoPRAgWDIB8R/Ls5mhzfYg9pvGrGFFX/0BecUAaLyMwHO7tL/r//GYdFy2rgIAceAiCBULQhuNhunh5BRarW0Uhksl0z2DSEaVeQMMAQsBwJn+kfxCEGPNpBSHnzaqWyMqmiF9oYAGayTDnrWuqeKJNIoYDR3sD8ZdIgkM9fdrzxttLRADPXH5mFQWnR0dgzoUBwNVnV1XXhbQae3aHmVGK7r6BvmRWCixlI0SIGVe3d/eMNz8AYAxTWPzFBTUB8X+CA5C/is2rkG87uwpyukjrFkRWek9nF1EpWx92JOzv7nGz2fHus0Bg16xZEl+/NM5sT6aeHt10UT1IKtJbgRmk6Orp7x3KSlmiRogIM65u6zpS1PwAIStz44Y6gCD1mAoMQIKQGd60onLtsjgX6/CCiGzM9v0dpVlKw8yOgJ0dnW42N978+Ae0E7Xh96+vhUANnw9UiztmRPjsVfNZFx2Hwyhlf//g3sM9Yae0Tvkwc8jBrv7k/sNH0JHjzY8g5Kz+6Jvm1cVlCXbHKhOA/JEA7zmves0ZFTpXxAj5DO1o7+gdyoZKZiHzHZqsq1/Y0w5QJJmOCNozVbWhj1/WyAzBGgEVMB+ImSXhF98+f8LqL0RjzNZd+1xPCyoJhhAZEZ7b3ZbN5FAQF12ds/q2Nzc0JqQ/wsECdBo9IW34PefXXLK2uugoE2ZGIdLpzNZdbYBMOMsNK5k5JPGl9kNHe/uLLl6EoF3TPD96x9XzDU84sMwCNKNPNMCd710gQgTF3AVmRkce7e3fsrMNCWj2Dgj7rs+LbZ37OjrRcYqaQyLkvPnKexdUhImZA9esPngACQRj+LxFsb99R4tOFW/ny8zoON1He7fs3IcEgl7rLQ5mAOCwg39q69x74NBE9EiBath75xvrNq6r9ZvwB+7rCOS0HkLUhv/m6qb1Z1ep9FQM7dirjX4tM9TMLAgE4bZ9hyahhxC1a5oaIt+8flFAB2UEFSBEQERH4P0faa1OOOyZoo9ugaGevs0vvjKUyYYdfA3GcvlOT16pp17eM8nKhQAEzIZ/cEvr/CqHmQM6fzeoA+cIQRleUhf69o1LjWvEBJUcPkPD6czmbTvbunodiVLAaaLI92DCDnYPJB/dtuNI78BE9IwsXurv3r3gLasqlQ7k4hVsgPy0kNL87nOrv/bBxd6QN9FkDD8u08a8sKvt6Zf3JrO5sIMCZxKjUXQ8pZ7f0/HkS7uyuXzRmMuXI9Eb9D58ZeMX3z5faRZBHrob7KnN/sTaT7ylsb03v+m/DztVjjdBkhoQUcqunv6jg8NLmua1NjdUxsLGgNIAwHBSpWg+H0KgJMy4au+hnrbDR3M5F6SAiVv7OAK9Ie+KC2r+deNiwzMz+NcCdKqZobuuWwjMmx7smoih0fBeM+872HXgSO/ixvpFDXVVFTEi1AaMOfaVT4TTMSYQBYKQyAzJjNvZ29/e1ZPLZkGISQxPwfYMeVecX/PL25eHJXJgfefyAQj9EYWG77p+EQPc/csuWe3oCdYn/1/RkUqbfQe72rqO1ldVttTX1iUqKqIRIRFGquLh1Yc3EP3WUoVtUGMgk8sPJNOdff1H+oe054EQvsczGT0CvQHv8gtqHrj9jLBEw0AY9NsffIAKDCFqw5uuX9RSHfrc/R0QJiFpolMNzAwIvqno6R/s6RskR1bFo1XxWFVFvDIaiYZCRBRy5Ojr5z2tjXY9L5XNDaUyQ+nMYCqjPK8wxWMqdHxQvCHv5isb79q4uGzoKROAfAvhM3TH1U0tNc5t3z+QymgZE2rihgkFayQlABjmgaHUwOAwAAIhCSEEhR1n9OK8UlppbQxo4/tMQOT/Lk+VG5AClWuA+e+uW/jFa5p9I1ce9JQPQL6dEIRK8wfX171uYezD97Y/vytJlRIQJxlccszvkQRQcH4Ns/GUl/fGrWGII2aJTyCnRAiIqJJqQUP4WzcuvfqshDbsz5YvGxGUl/y47JyW6BN3rPr4Nc0mb0xWC4FTPvHMr2YCEYlGf0Z9XR7RlBZRCjQe67R6z4a6LV9YffVZCWVYUFnRU4YAwUjZUNShO69b+D+fWXXe0rhOKuOxPAGMXoXUcT/TWkylQNashtWSutD3Prrspx9d1lzlaMOSsAzvNpSj/KYcxvBlqyqf/cLqb/7h6J0Pd7d35iBMIkQAYE5DwaK/YGllVErV1IZuvXr+Z9/alIgIYwARRDnSU7YAjbpE/hb3x97c8MENdfc+3nvXI0fbD2cBASLCHy52iiThqP/ObFwDytTXhm++qum2yxoXVDswMugeylcSylr+l6cNJyLi45c3fuTP5j3wwsB9j/du3ptSwx5IghAJgVhogcDAUzf0BIRRT0YZZtcYz0BYvL41vnF93fVvqG1MFNAhxPKmp/wBGsWIGQxzRZg2rq/buL5ue2f2588P/Gb78PMHM7mUKjSKlgTC95gRYWyTOh8sbRgUa2VAMwBTTK5ZErvszMS7zq25aHkFjFAl5gA6cwggKLS4K2CEiGtaomtaop+/prmtx32mPf1UW3rboczeo273sGdcA5oLTVnw1T4OIYZpXpWzpC50Tkts3dLYhjMqzmqOjl7iWx05N9ApFYBey7DWxwjAb+HDArF1Xrh1Xvi6dbUAkMmbzkHvQJ+byuqDg15fSvlhGxuOhWlFQyQkcdm88PwqJxEVx7+sfxBH0GttdUohIzCrADEAYntvnl/ze+Fbk1GSAIAQYyFa3hBe3hA+kQ/u75MQIuFsdJVnAIC2HhfMLJdRy9nlBwS097o4ew/TKEkw0rz3WJaQxzjPfsyF/qcthXVqX487py2QMQySdna5yZyujAie7ZYUhVFOQUgVCwIAeK4jA5J4VjvhzWYmmgFIYk+v+1R72s/7gdWJPHgMiHhwwHvhQAZCNLu3bZa3MggRDP/o6X60XEzLcgP89Ll+d9iTYpZPTs4yQJoZIvTz5wd6kooQrQ06oe+MkBnu+2MvODTrN2yWAWIG6VBywPvGo0cR7So2tZRhQvj5tsGX29IiIma9FfDs78ZrzRQXX32w66XDWSlQW4Ym9X4IcTCj//L+DpRUCq0jZh8gBkBC1zU3fme/MgxBmHU9aw+bYUK4/ccdh7qyFKZSeNaoRO6LiImtO5O3/XuHINTMlqHx8jQ7Ar/x+6M/fLRHVjhal8Q9EnD+LaXwOZhBRsSzO4Z7XfP2c6qhMCLDBmeFlcswS4Gb/nD0/3x3v4wJXTIPWKkA5N8mGRFbtg8dTukr1lSFBCrNgDiXKWIuVBQR4r/8pvuTPzwgosJgCbWBLCGACgxFxdYdyd/uHF67OLawNuQ3+PXP4cwdkvyqAb9ZPRHu78t/+L72Tb/uFjFhsLR8RIRbtpba7ZMCVUbLEH3yysZbL5m3pD486m4XCgjL0kMa2W47/thGT1L9aEvfPz7Y1duXl5VSaS69T116AAEAERrDkNGxhHzbOdXXX1DzxjMqGhLOHLFAAxm9dX/6v54f+NlzAz29eYhMdk7SAjThA0mEWjPkNABU14SWzQsvrAstrguV6boFgHBkWHX0unt63J6+PGiGMAmHTAmHpaUL0PEYAYBWBhSDZijvTKM/HVgiSfRr9Us8oyFL/7H0TTcKRIFFqpXLyQKNunrMo5VuJa7A1ET71V42S11y3qq9BVYWICsLkJUFyMoCZGVlAbKyAFlZgKwsQFZWFiArC5CVBcjKAmRlZQGysgBZWYCsLEBWVhYgKwuQlQXIygJkZQGysrIAWVmArCxAVhYgKysLkNXp1/8HAetaW1a+86EAAAAASUVORK5CYII=', badge: 'data:image/png;base64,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', tag: 'hwash-fertig', renotify: true };
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, opts)).catch(() => {});
+    } else {
+      try { new Notification(title, opts); } catch (e) {}
+    }
+  }
+
+  function showDoneOverlay(name, late) {
+    const old = document.querySelector('.done-overlay');
+    if (old) old.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'done-overlay';
+    overlay.setAttribute('role', 'alertdialog');
+    overlay.setAttribute('aria-label', 'Wäsche fertig');
+    overlay.innerHTML = '<div class="done-card"><div class="done-icon" aria-hidden="true">&#10003;</div><div class="done-title">Wäsche fertig!</div><div class="done-sub"></div><button class="btn btn-primary btn-block">OK</button></div>';
+    overlay.querySelector('.done-sub').textContent = name + (late ? ' ist seit ' + clock(timer.finishedAt) + ' Uhr fertig.' : ' ist durch. Am besten gleich rausholen, dann knittert nichts.');
+    const close = () => overlay.remove();
+    overlay.querySelector('button').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.body.appendChild(overlay);
+    overlay.querySelector('button').focus();
+  }
+
+  function finishTimer() {
+    const late = Date.now() - timer.endAt > 10000;
+    timer.finishedAt = timer.endAt;
+    timer.endAt = null;
+    timer.remaining = 0;
+    saveTimer();
+    releaseWakeLock();
+
+    if (timer.program !== 'custom') {
+      const p = PROGRAMS[Number(timer.program)];
+      if (p.count) setCycles(cycles + 1);
+      if (p.drum) markDone('trommel');
+    }
+    const name = programName(timer.program);
+    if (!late) playAlarm();
+    try { if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 500]); } catch (e) {}
+    if (document.visibilityState !== 'visible') sendNotification('Wäsche fertig!', name + ' ist durch.');
+    showDoneOverlay(name, late);
+    if (!late) {
+      const wrap = $('timer-ring-wrap');
+      wrap.classList.remove('pulsing');
+      void wrap.offsetWidth;
+      wrap.classList.add('pulsing');
+    }
+  }
+
+  function tick() {
+    if (timer && timer.endAt && Date.now() >= timer.endAt) finishTimer();
+    renderTimer();
+  }
+
+  btnStart.addEventListener('click', () => {
+    unlockAudio();
+    if (timer && !timer.endAt && !timer.finishedAt) {
+      timer.endAt = Date.now() + timer.remaining * 1000;
+      timer.remaining = null;
+    } else {
+      const total = selectedSeconds();
+      if (!total) return;
+      timer = { program: programSelect.value, total, endAt: Date.now() + total * 1000, remaining: null, finishedAt: null };
+    }
+    saveTimer();
+    requestWakeLock();
+    renderTimer();
+    updateNotifyUI();
+  });
+  btnPause.addEventListener('click', () => {
+    if (!timer || !timer.endAt) return;
+    timer.remaining = remaining();
+    timer.endAt = null;
+    saveTimer();
+    releaseWakeLock();
+    renderTimer();
+  });
+  btnReset.addEventListener('click', () => {
+    timer = null;
+    saveTimer();
+    releaseWakeLock();
+    renderTimer();
+  });
+
+  // NOTIFICATIONS + CALENDAR
+  function updateNotifyUI() {
+    const status = $('notify-status');
+    const btn = $('btn-notify');
+    btn.hidden = true;
+    if (!('Notification' in window)) {
+      status.textContent = isIOS && !isStandalone
+        ? 'Mitteilungen gibt es erst, wenn die App über „Zum Home-Bildschirm“ installiert ist. Bis dahin kommen Ton und Hinweis in der App.'
+        : 'Dieses Gerät unterstützt keine Web-Mitteilungen. Ton und Hinweis kommen in der App.';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      status.textContent = 'Mitteilungen sind an. Wechselst du kurz in eine andere App, meldet sich H-Wash 500, sobald iOS es zulässt.';
+    } else if (Notification.permission === 'denied') {
+      status.textContent = 'Mitteilungen sind blockiert. Einschalten unter iPhone-Einstellungen > Mitteilungen > H-Wash 500.';
+    } else {
+      status.textContent = 'Erlaube Mitteilungen, damit die App sich auch meldet, wenn du gerade in einer anderen App bist.';
+      btn.hidden = false;
+    }
+  }
+  $('btn-notify').addEventListener('click', () => {
+    try {
+      const r = Notification.requestPermission(updateNotifyUI);
+      if (r && r.then) r.then(updateNotifyUI);
+    } catch (e) { updateNotifyUI(); }
+  });
+
+  function icsDate(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  $('btn-calendar').addEventListener('click', () => {
+    if (!timer || !timer.endAt) return;
+    const name = programName(timer.program);
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AKM//H-Wash 500//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + timer.endAt + '@hwash500',
+      'DTSTAMP:' + icsDate(Date.now()),
+      'DTSTART:' + icsDate(timer.endAt),
+      'DTEND:' + icsDate(timer.endAt + 15 * 60000),
+      'SUMMARY:Wäsche fertig: ' + name,
+      'DESCRIPTION:Waschmaschine ist fertig. Wäsche rausholen.',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Wäsche fertig', 'TRIGGER:PT0S', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'waesche-fertig.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+
+  $('btn-siri').addEventListener('click', () => {
+    if (!timer || !timer.endAt) btnStart.click();
+    if (!timer || !timer.endAt) return;
+    const minutes = Math.max(1, Math.ceil(remaining() / 60));
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Wäsche läuft') + '&input=text&text=' + minutes;
+  });
+  $('btn-siri-help').addEventListener('click', () => {
+    showView('hilfe', true);
+    $('siri-setup').scrollIntoView({ block: 'start' });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      tick();
+      if (timer && timer.endAt) requestWakeLock();
+      renderCare();
+    }
+  });
+  setInterval(tick, 1000);
+
+  // OFFLINE
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  // INIT
+  renderPrograms();
+  calcDosing();
+  renderErrors('');
+  renderCare();
+  updateNotifyUI();
+  if (timer && timer.endAt && Date.now() >= timer.endAt) finishTimer();
+  renderTimer();
+  if (timer && timer.endAt) requestWakeLock();
+  showView(location.hash ? location.hash.slice(1) : (timer ? 'timer' : 'start'), false);
+})();
+</script>
+</body>
+</html>
