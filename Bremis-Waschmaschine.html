@@ -923,6 +923,8 @@ input::placeholder { color: var(--fg-dim); }
   'use strict';
 
   const APP_TITLE = 'H-Wash 500';
+  // Embedded viewers block downloads, so the calendar file would do nothing there.
+  const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   const DRUM_INTERVAL = 50;
   const DAY = 86400000;
 
@@ -1377,7 +1379,7 @@ input::placeholder { color: var(--fg-dim); }
     minutesInput.disabled = locked;
     if (timer) programSelect.value = timer.program;
     $('timer-custom-inputs').hidden = programSelect.value !== 'custom';
-    $('btn-calendar').hidden = !running;
+    $('btn-calendar').hidden = !running || IN_FRAME;
     $('btn-siri').hidden = done;
     $('btn-siri').textContent = running ? 'Siri-Timer stellen' : paused ? 'Weiter + Siri-Timer' : 'Starten + Siri-Timer';
 
