@@ -531,6 +531,20 @@ input::placeholder { color: var(--fg-dim); }
   margin-top: 7px;
 }
 
+/* Numbered setup steps */
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 12px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 0.86rem; line-height: 1.5; }
+.steps li::before {
+  content: counter(step);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
 /* Timer */
 .timer-center { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 6px 0 20px; }
 .timer-ring-wrap { position: relative; width: 230px; height: 230px; max-width: 100%; }
@@ -738,6 +752,15 @@ input::placeholder { color: var(--fg-dim); }
   </div>
 
   <div class="card">
+    <div class="card-title">Siri-Timer</div>
+    <div class="card-text">Stellt zusätzlich einen Timer in der Uhr-App. Der klingelt sicher, auch bei gesperrtem iPhone. Einmalig den Kurzbefehl „Wäsche läuft“ anlegen, die Anleitung steht unter <strong>Hilfe</strong>.</div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-primary btn-sm" id="btn-siri">Starten + Siri-Timer</button>
+      <button class="btn btn-sm" id="btn-siri-help">Anleitung</button>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="card-title">Fertig-Meldung</div>
     <div class="card-text" id="notify-status"></div>
     <div class="btn-row" style="margin-top:12px;">
@@ -750,7 +773,7 @@ input::placeholder { color: var(--fg-dim); }
     <div class="card-title">So klappt der Alarm sicher</div>
     <ul class="tip-list">
       <li><span>Ist die App offen, kommen Ton und Hinweis pünktlich. Der Bildschirm bleibt dafür an, solange der Timer läuft.</span></li>
-      <li><span>Bei <strong>gesperrtem iPhone</strong> pausiert iOS Web-Apps. Tippe dann auf <strong>„Erinnerung in den Kalender“</strong>: Die Kalender-App meldet sich zur Fertig-Zeit, auch bei gesperrtem Gerät.</span></li>
+      <li><span>Bei <strong>gesperrtem iPhone</strong> pausiert iOS Web-Apps. Dann hilft der <strong>Siri-Timer</strong> oben, oder „Hey Siri, Wäsche läuft“ direkt an der Maschine.</span></li>
       <li><span>Öffnest du die App später wieder, rechnet der Timer richtig weiter. Er merkt sich die Endzeit, nicht nur die Sekunden.</span></li>
       <li><span>Lautlos-Schalter aus, sonst bleibt der Alarm-Ton stumm.</span></li>
     </ul>
@@ -839,6 +862,19 @@ input::placeholder { color: var(--fg-dim); }
       <input type="search" id="error-search" placeholder="z. B. E03 oder Abpumpen" autocomplete="off" autocapitalize="characters">
     </div>
     <div class="error-list" id="error-list"></div>
+  </div>
+
+  <div class="card" id="siri-setup">
+    <div class="card-title">Siri-Kurzbefehl einrichten</div>
+    <div class="card-text" style="margin-bottom:12px;">Einmal anlegen, dauert etwa zwei Minuten. Danach reicht „Hey Siri, Wäsche läuft“, oder der Knopf im Timer.</div>
+    <ol class="steps">
+      <li>App <strong>Kurzbefehle</strong> öffnen und oben rechts auf <strong>+</strong> tippen.</li>
+      <li>Oben auf den Namen tippen, <strong>Umbenennen</strong> und genau <strong>Wäsche läuft</strong> eintragen. Nur mit diesem Namen findet die App den Kurzbefehl.</li>
+      <li>Aktion <strong>Wenn</strong> hinzufügen. Als Bedingung <strong>Kurzbefehleingabe</strong> und <strong>hat einen Wert</strong> wählen.</li>
+      <li>Direkt unter „Wenn“: Aktion <strong>Timer starten</strong> einfügen. Auf die Zahl tippen, <strong>Kurzbefehleingabe</strong> wählen, Einheit <strong>Minuten</strong>.</li>
+      <li>Unter <strong>Sonst</strong>: Aktion <strong>Nach Eingabe fragen</strong>, Typ <strong>Zahl</strong>, Frage „Wie viele Minuten?“. Darunter noch einmal <strong>Timer starten</strong> mit <strong>Angefragte Eingabe</strong> in Minuten.</li>
+      <li>Auf <strong>Fertig</strong> tippen. Zum Testen „Hey Siri, Wäsche läuft“ sagen und die Restzeit vom Display der Maschine nennen.</li>
+    </ol>
   </div>
 
   <div class="card">
@@ -1343,6 +1379,8 @@ input::placeholder { color: var(--fg-dim); }
     if (timer) programSelect.value = timer.program;
     $('timer-custom-inputs').hidden = programSelect.value !== 'custom';
     $('btn-calendar').hidden = !running;
+    $('btn-siri').hidden = done;
+    $('btn-siri').textContent = running ? 'Siri-Timer stellen' : paused ? 'Weiter + Siri-Timer' : 'Starten + Siri-Timer';
 
     const teaser = $('teaser');
     teaser.hidden = !timer;
@@ -1554,6 +1592,17 @@ input::placeholder { color: var(--fg-dim); }
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+
+  $('btn-siri').addEventListener('click', () => {
+    if (!timer || !timer.endAt) btnStart.click();
+    if (!timer || !timer.endAt) return;
+    const minutes = Math.max(1, Math.ceil(remaining() / 60));
+    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Wäsche läuft') + '&input=text&text=' + minutes;
+  });
+  $('btn-siri-help').addEventListener('click', () => {
+    showView('hilfe', true);
+    $('siri-setup').scrollIntoView({ block: 'start' });
   });
 
   document.addEventListener('visibilitychange', () => {
