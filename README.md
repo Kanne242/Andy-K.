@@ -41,13 +41,16 @@ Im Menü unter **E-Books** oder direkt unter `…/epub/` (z. B. https://kanne242
 - Blättern: Pfeiltasten, Steuerkreuz der Fernbedienung, Wischen oder die Pfeile am Rand. Tippen in die Mitte blendet die Leisten aus.
 - **▶ Vorlesen:** Enthält das Buch eine Hörfassung (EPUB 3 Media Overlays, ♪ am Cover), wird die Aufnahme abgespielt
   und der Text läuft markiert mit. Sonst liest die Sprachausgabe des Geräts Satz für Satz vor (Stimme und Tempo unter **Aa**).
+- **Ab Kapitel 1:** Cover, Titel, Impressum, Inhaltsverzeichnis, Widmung und Vorwort werden übersprungen, beim ersten Öffnen
+  und beim Vorlesen (umschaltbar unter **Aa → Vorspann überspringen**). Standardstimme: automatisch die beste männliche Stimme.
 - Darstellung: Schriftgröße, Dunkel/Sepia/Hell, Schriftart, Seiten- oder Scroll-Ansicht.
 - Nur DRM-freie EPUBs (z. B. eigene Bücher, Gutenberg, Verlage mit Wasserzeichen). Kopiergeschützte Shop-Bücher (Adobe DRM, Apple Books) lassen sich nicht öffnen.
 
 **iPhone / iPad:** In Safari öffnen, Teilen → „Zum Home-Bildschirm“. EPUB-Dateien müssen in der **Dateien**-App liegen
 (z. B. iCloud Drive oder „Auf meinem iPhone“). Bücher aus der Apple-Books-App sind dort nicht erreichbar.
 Vorlesen funktioniert mit den deutschen iOS-Stimmen. Bessere Stimmen lassen sich unter Einstellungen → Bedienungshilfen →
-Gesprochene Inhalte → Stimmen → Deutsch laden (z. B. „Anna (Premium)“).
+Gesprochene Inhalte → Stimmen → Deutsch laden, z. B. eine männliche Stimme in der Variante „Erweitert“ oder „Premium“.
+Der Reader wählt sie danach automatisch aus.
 
 ## Fire TV und Android TV
 
