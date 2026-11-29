@@ -12,6 +12,7 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 - **AKM-Katalog** (`web/catalog.json`): Releases einmal eintragen, dann erscheinen sie auf allen Geräten
 - **Sync zwischen Handy, Browser und TV** über einen Kopplungscode (eigener kleiner Server, kostenlos bei Cloudflare)
 - Datenschutz-Modus (youtube-nocookie.com), zusätzlich Backup per Export/Import
+- **AKM Reader (E-Books):** EPUB-Dateien lesen und vorlesen lassen, mit Hörfassung (EPUB 3 Media Overlays), Menüpunkt „E-Books“
 
 > Abgespielt wird über den **offiziellen YouTube-Player**. Werbung wird von YouTube gesteuert und
 > nicht entfernt. Damit bleibt die App rechtlich sauber und kann auch als AKM-Produkt genutzt werden.
@@ -31,6 +32,22 @@ Den Ordner `web/` auf einen beliebigen HTTPS-Webspace hochladen, z. B. GitHub Pa
 Am Handy die Seite öffnen und **„Zum Startbildschirm hinzufügen“** wählen. Dann läuft sie wie eine App.
 
 Lokal testen: `cd web && python3 -m http.server 8080`, dann http://localhost:8080 öffnen.
+
+## AKM Reader (EPUB)
+
+Im Menü unter **E-Books** oder direkt unter `…/epub/` (z. B. https://kanne242.github.io/Andy-K./epub/).
+
+- **EPUB öffnen** (oder Datei ins Fenster ziehen). Die Bücher bleiben auf dem Gerät, Leseposition wird gespeichert.
+- Blättern: Pfeiltasten, Steuerkreuz der Fernbedienung, Wischen oder die Pfeile am Rand. Tippen in die Mitte blendet die Leisten aus.
+- **▶ Vorlesen:** Enthält das Buch eine Hörfassung (EPUB 3 Media Overlays, ♪ am Cover), wird die Aufnahme abgespielt
+  und der Text läuft markiert mit. Sonst liest die Sprachausgabe des Geräts Satz für Satz vor (Stimme und Tempo unter **Aa**).
+- Darstellung: Schriftgröße, Dunkel/Sepia/Hell, Schriftart, Seiten- oder Scroll-Ansicht.
+- Nur DRM-freie EPUBs (z. B. eigene Bücher, Gutenberg, Verlage mit Wasserzeichen). Kopiergeschützte Shop-Bücher (Adobe DRM, Apple Books) lassen sich nicht öffnen.
+
+**iPhone / iPad:** In Safari öffnen, Teilen → „Zum Home-Bildschirm“. EPUB-Dateien müssen in der **Dateien**-App liegen
+(z. B. iCloud Drive oder „Auf meinem iPhone“). Bücher aus der Apple-Books-App sind dort nicht erreichbar.
+Vorlesen funktioniert mit den deutschen iOS-Stimmen. Bessere Stimmen lassen sich unter Einstellungen → Bedienungshilfen →
+Gesprochene Inhalte → Stimmen → Deutsch laden (z. B. „Anna (Premium)“).
 
 ## Fire TV und Android TV
 

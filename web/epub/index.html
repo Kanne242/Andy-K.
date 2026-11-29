@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="description" content="AKM Reader – EPUB-Bücher lesen und vorlesen lassen, im Browser, am Handy und auf dem TV.">
+  <title>AKM Reader</title>
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AKM Reader">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <!-- Bibliothek -->
+  <section id="library">
+    <header class="lib-head">
+      <a class="back focusable" href="../index.html" title="Zurück zu AKM Tube">←</a>
+      <div class="brand"><span class="logo">AKM</span><span class="brand-text">Reader</span></div>
+    </header>
+    <div class="lib-actions">
+      <label class="btn focusable" tabindex="0" id="addbtn">EPUB öffnen…
+        <input type="file" id="fileinput" accept=".epub,application/epub+zip" multiple hidden>
+      </label>
+      <span class="hint">Die Dateien bleiben auf diesem Gerät. Die Leseposition wird gespeichert.</span>
+    </div>
+    <div id="drop" class="drop">EPUB-Datei hierher ziehen</div>
+    <div id="books" class="books"></div>
+  </section>
+
+  <!-- Leser -->
+  <section id="reader" hidden>
+    <header id="topbar">
+      <button class="ibtn focusable" data-act="library" title="Bibliothek">←</button>
+      <div id="book-title"></div>
+      <button class="ibtn focusable" data-act="toc" title="Inhaltsverzeichnis">☰</button>
+      <button class="ibtn focusable" data-act="settings" title="Darstellung">Aa</button>
+      <button class="ibtn focusable" data-act="tts" id="ttsbtn" title="Vorlesen">▶</button>
+    </header>
+    <div id="stage">
+      <button class="edge left focusable" data-act="prev" title="Vorherige Seite">‹</button>
+      <div id="viewer"></div>
+      <button class="edge right focusable" data-act="next" title="Nächste Seite">›</button>
+      <div id="loading">Buch wird geöffnet…</div>
+    </div>
+    <footer id="bottombar">
+      <div id="chapter"></div>
+      <input type="range" id="seek" min="0" max="1000" value="0" class="focusable" aria-label="Position im Buch" disabled>
+      <div id="pct">–</div>
+    </footer>
+
+    <!-- Inhaltsverzeichnis -->
+    <aside id="toc-panel" class="panel" hidden>
+      <div class="panel-head"><b>Inhalt</b><button class="ibtn focusable" data-act="close">✕</button></div>
+      <nav id="toc"></nav>
+    </aside>
+
+    <!-- Darstellung + Vorlesen -->
+    <aside id="settings-panel" class="panel" hidden>
+      <div class="panel-head"><b>Darstellung</b><button class="ibtn focusable" data-act="close">✕</button></div>
+      <div class="set">
+        <label>Schriftgröße</label>
+        <div class="seg"><button class="focusable" data-font="-">A−</button><span id="fontval">100 %</span><button class="focusable" data-font="+">A+</button></div>
+      </div>
+      <div class="set">
+        <label>Hintergrund</label>
+        <div class="seg">
+          <button class="focusable sw dark" data-theme="dark">Dunkel</button>
+          <button class="focusable sw sepia" data-theme="sepia">Sepia</button>
+          <button class="focusable sw light" data-theme="light">Hell</button>
+        </div>
+      </div>
+      <div class="set">
+        <label>Schrift</label>
+        <div class="seg">
+          <button class="focusable" data-family="serif">Serif</button>
+          <button class="focusable" data-family="sans">Sans</button>
+          <button class="focusable" data-family="book">Original</button>
+        </div>
+      </div>
+      <div class="set">
+        <label>Ansicht</label>
+        <div class="seg">
+          <button class="focusable" data-flow="paginated">Seiten</button>
+          <button class="focusable" data-flow="scrolled">Scrollen</button>
+        </div>
+      </div>
+      <div class="panel-head sub"><b>Vorlesen</b></div>
+      <div class="set">
+        <label for="voice">Stimme</label>
+        <select id="voice" class="focusable"></select>
+      </div>
+      <div class="set">
+        <label>Tempo</label>
+        <div class="seg"><button class="focusable" data-rate="-">−</button><span id="rateval">1,0×</span><button class="focusable" data-rate="+">+</button></div>
+      </div>
+      <p class="hint small">Vorlesen nutzt die Sprachausgabe deines Geräts. Bücher mit Hörfassung (EPUB 3 Media Overlays) werden mit der eingebetteten Aufnahme abgespielt.</p>
+    </aside>
+  </section>
+
+  <audio id="overlay-audio" preload="auto" playsinline hidden></audio>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="lib/jszip.min.js"></script>
+  <script src="lib/epub.min.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>

@@ -605,7 +605,7 @@ const afterRender = {
 const findSec = (id) => state.sections.find((x) => x.id === id);
 document.addEventListener('click', (e) => {
   const t = e.target;
-  const nav = t.closest('.nav-item'); if (nav) return render(nav.dataset.view);
+  const nav = t.closest('.nav-item'); if (nav) { if (nav.dataset.href) { location.href = nav.dataset.href; return; } return render(nav.dataset.view); }
   const go = t.closest('[data-goto]'); if (go) return render(go.dataset.goto, true);
   const c = t.closest('[data-card]');
   if (c) { const r = cardRegistry.get(c.id); if (r) openItem(r.item, r.queue); return; }
