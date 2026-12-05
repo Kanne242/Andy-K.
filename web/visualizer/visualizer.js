@@ -522,6 +522,11 @@ $('#fsBtn').addEventListener('click', () => { if (canvas.requestFullscreen) canv
 gl.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setStatus('Grafikkontext verloren. Bitte Seite neu laden.'); });
 
 /* ---------- Start ---------- */
+let framed = false; try { framed = window.top !== window.self; } catch { framed = true; }
+if (framed) {
+  document.querySelector('.back').hidden = true;
+  setStatus('Vorschau-Modus: Hier sind Export, Live-Eingang und Vollbild ggf. gesperrt. Für alles bitte die Web-App direkt im Browser öffnen.');
+}
 applyPreset('andykay', true);
 applyFormat();
 requestAnimationFrame(frame);
