@@ -104,3 +104,11 @@ table.spec td { font-family: var(--mono); font-size: 12.5px; word-break: break-w
   #panel { width: 100%; border-right: 0; }
   #stageWrap { height: 56vh; position: sticky; top: 0; z-index: 2; padding: 8px; }
 }
+
+.fxlist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.fxlist label { display: flex; gap: 8px; align-items: center; font-size: 14.5px; min-height: 30px; }
+.fxlist input { accent-color: var(--acc); width: 16px; height: 16px; }
+.preset { position: relative; }
+.preset::after { content: ""; position: absolute; bottom: 10px; right: 10px; width: 9px; height: 9px; background: var(--sw, transparent); }
+#logoOpts { display: flex; flex-direction: column; gap: 8px; }
+#logoOpts .check { color: var(--fg); letter-spacing: 0; text-transform: none; font-family: var(--body); font-size: 14px; }

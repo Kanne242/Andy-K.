@@ -9,7 +9,7 @@
   <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Barlow:ital,wght@0,400;0,500;0,600;1,600&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;700&family=Cinzel:wght@700&family=Russo+One&display=swap">
   <link rel="stylesheet" href="visualizer.css">
 </head>
 <body>
@@ -39,10 +39,10 @@
     <section class="group">
       <header><p class="num">02</p><h2>Projekt-Look</h2></header>
       <div class="presets" id="presets">
-        <button data-p="andykay" class="preset active">ANDY KAY<small>Progressive · Deep</small></button>
-        <button data-p="comrade" class="preset">COMRADE EAST<small>Classic EBM</small></button>
-        <button data-p="akunit" class="preset">AK UNIT<small>Dark Wave</small></button>
-        <button data-p="phaseforge" class="preset">PHASE//FORGE<small>Dark Techno</small></button>
+        <button data-p="andykay" class="preset active" style="--sw:#c97a52">ANDY KAY<small>Deep Motion</small></button>
+        <button data-p="comrade" class="preset" style="--sw:#d61f1f">COMRADE EAST<small>Classic EBM</small></button>
+        <button data-p="akunit" class="preset" style="--sw:#e8e8e8">AK UNIT<small>Dark Wave</small></button>
+        <button data-p="phaseforge" class="preset" style="--sw:#ff7a1a">PHASE//FORGE<small>Dark Techno</small></button>
       </div>
       <div class="rows">
         <label class="row">Intensität <input type="range" id="intensity" min="0" max="1.5" step="0.01" value="1"></label>
@@ -54,11 +54,48 @@
     </section>
 
     <section class="group">
-      <header><p class="num">03</p><h2>Hintergrund</h2></header>
+      <header><p class="num">03</p><h2>Effekte</h2></header>
+      <div class="fxlist" id="fxList"></div>
+      <p class="hint">Jeder Look bringt passende Effekte mit. Hier kannst du sie frei an- und abschalten. Alles läuft auf der Grafikkarte.</p>
+    </section>
+
+    <section class="group">
+      <header><p class="num">04</p><h2>Hintergrund &amp; Logo</h2></header>
       <label class="btn wide ghost">Bild oder KI-Clip laden
         <input type="file" id="bgFile" accept="image/*,video/*" hidden>
       </label>
       <button class="btn wide ghost" id="bgClear" hidden>Hintergrund entfernen</button>
+      <label class="btn wide ghost">Logo laden (PNG mit Transparenz)
+        <input type="file" id="logoFile" accept="image/png,image/webp,image/*" hidden>
+      </label>
+      <div id="logoOpts" hidden>
+        <div class="rows">
+          <label class="row">Logo-Größe <input type="range" id="logoSize" min="0.08" max="0.9" step="0.01" value="0.38"></label>
+        </div>
+        <div class="grid2">
+          <label>Position
+            <select id="logoPos">
+              <option value="mitte">Mitte</option>
+              <option value="oben">Oben</option>
+              <option value="unten">Unten</option>
+              <option value="ecke">Ecke unten rechts</option>
+              <option value="eckeoben">Ecke oben rechts</option>
+            </select>
+          </label>
+          <label>Freistellen
+            <select id="logoKey">
+              <option value="0">Original</option>
+              <option value="1">Schwarz entfernen</option>
+              <option value="2">Weiß / Karo entfernen</option>
+              <option value="3" selected>Runde Maske</option>
+            </select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="logoPulse" checked> Logo pulsiert mit dem Bass</label>
+        <div>
+        </div>
+      </div>
+      <button class="btn wide ghost" id="logoClear" hidden>Logo entfernen</button>
       <details>
         <summary>KI-Clip-Prompt für dieses Projekt</summary>
         <p class="hint">Damit erzeugst du in einem KI-Videogenerator (Seedance, Kling, Veo, Wan …) Loops, die hier als Hintergrund laufen.</p>
@@ -68,14 +105,24 @@
     </section>
 
     <section class="group">
-      <header><p class="num">04</p><h2>Text</h2></header>
+      <header><p class="num">05</p><h2>Text</h2></header>
       <label class="check"><input type="checkbox" id="showText" checked> Künstler und Titel einblenden</label>
       <input type="text" id="artistIn" placeholder="Künstler" aria-label="Künstler">
       <input type="text" id="titleIn" placeholder="Track-Titel" aria-label="Track-Titel">
+      <input type="text" id="extraIn" placeholder="Zusatz, z. B. Original Mix oder Label" aria-label="Zusatz">
+      <div class="grid2">
+        <label>Text-Position
+          <select id="textPos">
+            <option value="oben">Oben</option>
+            <option value="mitte">Mitte</option>
+            <option value="unten">Unten</option>
+          </select>
+        </label>
+      </div>
     </section>
 
     <section class="group">
-      <header><p class="num">05</p><h2>Export</h2></header>
+      <header><p class="num">06</p><h2>Export</h2></header>
       <div class="grid2">
         <label>Format
           <select id="format">
@@ -112,7 +159,7 @@
     </section>
 
     <section class="group">
-      <header><p class="num">06</p><h2>Leistung</h2></header>
+      <header><p class="num">07</p><h2>Leistung</h2></header>
       <table class="spec">
         <tr><th scope="row">Grafikkarte</th><td id="gpuLbl">–</td></tr>
         <tr><th scope="row">Bildrate</th><td id="fpsLbl">–</td></tr>
