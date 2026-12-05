@@ -1,8 +1,9 @@
 // Service Worker: App-Shell offline verfügbar, Videos kommen immer live von YouTube.
-const CACHE = 'akmtube-v4';
+const CACHE = 'akmtube-v5';
 const SHELL = ['config.js', './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'epub/index.html', 'epub/reader.css', 'epub/reader.js', 'epub/lib/jszip.min.js', 'epub/lib/epub.min.js',
-  'visualizer/index.html', 'visualizer/visualizer.css', 'visualizer/visualizer.js'];
+  'visualizer/index.html', 'visualizer/visualizer.css', 'visualizer/visualizer.js',
+  'zombie/index.html', 'zombie/zombie.css', 'zombie/zombie.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

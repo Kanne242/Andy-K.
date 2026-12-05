@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141516">
+  <meta name="description" content="AKM Zombie-Disco – kindgerechte Zombie-Tanzfilme selbst erstellen, gerendert auf der Grafikkarte.">
+  <title>AKM Zombie-Disco</title>
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Creepster&family=Baloo+2:wght@700&display=swap">
+  <link rel="stylesheet" href="zombie.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header class="head">
+      <a class="back" href="../index.html" title="Zurück zu AKM Tube">←</a>
+      <div>
+        <h1>ZOMBIE-DISCO</h1>
+        <p class="sub">AK Business · AKM Studio 02</p>
+      </div>
+    </header>
+    <p class="kid">Kindgerecht: freundliche Zombies, kein Blut, keine Lichtblitze.</p>
+
+    <section class="group">
+      <header><p class="num">01</p><h2>Szene</h2></header>
+      <div class="presets" id="scenes">
+        <button data-s="friedhof" class="preset active">FRIEDHOF<small>Mondnacht</small></button>
+        <button data-s="schloss" class="preset">SPUKSCHLOSS<small>Disco-Kugel</small></button>
+        <button data-s="kuerbis" class="preset">KÜRBISFELD<small>Abendrot</small></button>
+        <button data-s="strand" class="preset">MONDSTRAND<small>Palmen &amp; Meer</small></button>
+      </div>
+    </section>
+
+    <section class="group">
+      <header><p class="num">02</p><h2>Zombie-Bande</h2></header>
+      <div class="rows">
+        <label class="row out">Anzahl <input type="range" id="count" min="1" max="6" step="1" value="4"><output id="countOut">4</output></label>
+      </div>
+      <label class="check"><input type="checkbox" id="hats" checked> Hüte, Kronen und Kopfhörer</label>
+      <input type="text" id="nameIn" placeholder="Name der Hauptfigur (z. B. Ben)" aria-label="Name der Hauptfigur" maxlength="20">
+      <input type="text" id="titleIn" value="Die Zombie-Disco" aria-label="Filmtitel" maxlength="30">
+      <button class="btn wide ghost" id="shuffle">Farben und Hüte neu mischen</button>
+    </section>
+
+    <section class="group">
+      <header><p class="num">03</p><h2>Tanz</h2></header>
+      <div class="moves" id="moves"></div>
+      <div class="rows">
+        <label class="row out">Tempo <input type="range" id="bpm" min="80" max="150" step="1" value="116"><output id="bpmOut">116</output></label>
+      </div>
+      <div class="duo">
+        <button class="btn ghost" id="tap">Tempo antippen</button>
+        <button class="btn ghost" id="mixMoves">Reihenfolge mischen</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <header><p class="num">04</p><h2>Musik</h2></header>
+      <label class="radio"><input type="radio" name="mus" value="built" checked> Eingebaute Gruselparty-Musik</label>
+      <label class="radio"><input type="radio" name="mus" value="song" id="songRadio" disabled> Eigenes Lied</label>
+      <label class="btn wide ghost">Lied laden (MP3, WAV …)
+        <input type="file" id="songFile" accept="audio/*" hidden>
+      </label>
+      <p class="hint">Die eingebaute Musik ist frei nutzbar. Wenn ihr den Film veröffentlicht, nur Lieder verwenden, an denen ihr die Rechte habt. Bei eigenem Lied das Tempo antippen, dann tanzen die Zombies im Takt.</p>
+    </section>
+
+    <section class="group">
+      <header><p class="num">05</p><h2>Film</h2></header>
+      <div class="grid2">
+        <label>Länge
+          <select id="len">
+            <option value="30">30 Sek.</option>
+            <option value="60" selected>1 Min.</option>
+            <option value="90">1:30 Min.</option>
+            <option value="120">2 Min.</option>
+            <option value="180">3 Min.</option>
+            <option value="song">Ganzes Lied</option>
+          </select>
+        </label>
+        <label>Format
+          <select id="format">
+            <option value="16:9">16:9 · TV / YouTube</option>
+            <option value="9:16">9:16 · Handy hochkant</option>
+            <option value="1:1">1:1 · Quadrat</option>
+          </select>
+        </label>
+        <label>Auflösung
+          <select id="res">
+            <option value="720">720p</option>
+            <option value="1080" selected>1080p</option>
+          </select>
+        </label>
+        <label>Bildrate
+          <select id="fps">
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </label>
+      </div>
+      <div class="duo">
+        <button class="btn pri" id="playBtn">▶ Abspielen</button>
+        <button class="btn ghost" id="stopBtn" disabled>■ Stopp</button>
+      </div>
+      <button class="btn wide rec" id="recBtn">● Film aufnehmen und speichern</button>
+      <button class="btn wide ghost" id="fsBtn">Vollbild</button>
+      <p id="status" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="group">
+      <header><p class="num">06</p><h2>Leistung</h2></header>
+      <table class="spec">
+        <tr><th scope="row">Bildrate</th><td id="fpsLbl">–</td></tr>
+        <tr><th scope="row">Zeichnen</th><td>Canvas, von der Grafikkarte gerastert</td></tr>
+        <tr><th scope="row">Musik</th><td>live erzeugt, keine Audiodateien im Speicher</td></tr>
+        <tr><th scope="row">Export</th><td>Hardware-Encoder, direkt auf die Platte</td></tr>
+      </table>
+    </section>
+  </aside>
+
+  <main id="stageWrap">
+    <canvas id="stage" width="1920" height="1080"></canvas>
+    <p class="stage-cap" id="stageCap">Vorschau</p>
+    <button id="bigPlay" aria-label="Film abspielen"><b>▶</b>FILM AB</button>
+  </main>
+</div>
+<script src="zombie.js"></script>
+</body>
+</html>

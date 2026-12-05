@@ -13,6 +13,7 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 - **Sync zwischen Handy, Browser und TV** über einen Kopplungscode (eigener kleiner Server, kostenlos bei Cloudflare)
 - Datenschutz-Modus (youtube-nocookie.com), zusätzlich Backup per Export/Import
 - **AKM Visualizer:** Beat-synchrone Musikvideos für Andy Kay, Comrade East, AK UNIT und PHASE//FORGE, gerendert auf der Grafikkarte, Menüpunkt „Visualizer“
+- **AKM Zombie-Disco:** kindgerechte Zombie-Tanzfilme selbst erstellen (Szenen, Figuren, Tänze, eigene Musik), Menüpunkt „Zombie-Disco“
 - **AKM Reader (E-Books):** EPUB-Dateien lesen und vorlesen lassen, mit Hörfassung (EPUB 3 Media Overlays), Menüpunkt „E-Books“
 
 > Abgespielt wird über den **offiziellen YouTube-Player**. Werbung wird von YouTube gesteuert und
@@ -45,6 +46,18 @@ Im Menü unter **Visualizer** oder direkt unter `…/visualizer/`.
 - Export als Video in 16:9, 9:16, 1:1, 4:5 bis 4K / 60 fps; Ausschnitt per Start und Länge (z. B. 30 s ab dem Drop für Reels)
 - Rendering per WebGL2 auf der GPU, Audio gestreamt, Export über den Hardware-Encoder direkt auf die Festplatte (Chrome / Edge). Der RAM wird kaum belastet.
 - Während der Aufnahme den Tab im Vordergrund lassen, sonst drosselt der Browser das Rendern.
+
+## AKM Zombie-Disco
+
+Im Menü unter **Zombie-Disco** oder direkt unter `…/zombie/`. Ein kleines Filmstudio für Kinder, komplett aus Code, ohne KI.
+
+- Vier Szenen: Friedhof, Spukschloss-Disco, Kürbisfeld, Mondstrand
+- 1 bis 6 freundliche Cartoon-Zombies mit Hüten, Kronen und Kopfhörern; Name der Hauptfigur erscheint im Vorspann
+- Sieben Tänze (Zombie-Arme, Wackel-Tanz, Hüpfen, Drehung, Klatschen, Kopf-Wackler, Seitenschritt), dazu Solo-Auftritte der Hauptfigur
+- Ablauf: Vorspann → Zombies kommen aus dem Boden → Tanz → Finale mit Konfetti → Ende
+- Eingebaute, frei nutzbare Gruselparty-Musik (live erzeugt) oder ein eigenes Lied mit „Tempo antippen“
+- Export als Video in 16:9, 9:16 und 1:1, direkt auf die Festplatte
+- Kindgerecht: kein Blut, keine Gruselgesichter, keine Lichtblitze
 
 ## AKM Reader (EPUB)
 
