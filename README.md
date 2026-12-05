@@ -12,6 +12,7 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 - **AKM-Katalog** (`web/catalog.json`): Releases einmal eintragen, dann erscheinen sie auf allen Geräten
 - **Sync zwischen Handy, Browser und TV** über einen Kopplungscode (eigener kleiner Server, kostenlos bei Cloudflare)
 - Datenschutz-Modus (youtube-nocookie.com), zusätzlich Backup per Export/Import
+- **AKM Visualizer:** Beat-synchrone Musikvideos für Andy Kay, Comrade East, AK UNIT und PHASE//FORGE, gerendert auf der Grafikkarte, Menüpunkt „Visualizer“
 - **AKM Reader (E-Books):** EPUB-Dateien lesen und vorlesen lassen, mit Hörfassung (EPUB 3 Media Overlays), Menüpunkt „E-Books“
 
 > Abgespielt wird über den **offiziellen YouTube-Player**. Werbung wird von YouTube gesteuert und
@@ -32,6 +33,18 @@ Den Ordner `web/` auf einen beliebigen HTTPS-Webspace hochladen, z. B. GitHub Pa
 Am Handy die Seite öffnen und **„Zum Startbildschirm hinzufügen“** wählen. Dann läuft sie wie eine App.
 
 Lokal testen: `cd web && python3 -m http.server 8080`, dann http://localhost:8080 öffnen.
+
+## AKM Visualizer
+
+Im Menü unter **Visualizer** oder direkt unter `…/visualizer/`.
+
+- Track laden (WAV, FLAC, MP3, AIFF …) oder Live-Eingang (Mikro / Line-In) nutzen
+- Vier Projekt-Looks: Andy Kay (Deep-Nebel), Comrade East (Konstruktivismus Rot/Schwarz), AK UNIT (Neon-Grid), PHASE//FORGE (Industrie-Tunnel, Glitch)
+- Bassdrum-Erkennung steuert Ringe, Strobe, Glitch und Bildwechsel
+- Optional Bild oder KI-Clip als Hintergrund, inkl. Prompt-Vorlagen je Projekt
+- Export als Video in 16:9, 9:16, 1:1, 4:5 bis 4K / 60 fps; Ausschnitt per Start und Länge (z. B. 30 s ab dem Drop für Reels)
+- Rendering per WebGL2 auf der GPU, Audio gestreamt, Export über den Hardware-Encoder direkt auf die Festplatte (Chrome / Edge). Der RAM wird kaum belastet.
+- Während der Aufnahme den Tab im Vordergrund lassen, sonst drosselt der Browser das Rendern.
 
 ## AKM Reader (EPUB)
 
