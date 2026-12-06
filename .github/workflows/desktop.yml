@@ -14,10 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            script: dist:win
-            files: |
-              desktop/release/*.exe
           - os: macos-latest
             script: dist:mac
             files: |
@@ -61,3 +57,33 @@ jobs:
             AKM Studio als Desktop-App: Visualizer, Zombie-Disco, AKM Tube und E-Books.
             Windows: AKM-Studio-…-Setup.exe (Installer) oder …-portable.exe (ohne Installation).
             macOS: .dmg (Apple Silicon = arm64, Intel = x64). Linux: .AppImage.
+
+  # Windows-Installer unter Linux mit Wine bauen: Der Repo-Name endet auf einen Punkt („Andy-K.“),
+  # solche Ordner kann Windows nicht anlegen, deshalb scheitert ein Windows-Runner schon beim Auschecken.
+  windows:
+    runs-on: ubuntu-latest
+    container: electronuserland/builder:wine
+    steps:
+      - uses: actions/checkout@v5
+      - name: Abhängigkeiten installieren
+        working-directory: desktop
+        run: npm ci
+      - name: Windows-Installer bauen (Setup + Portable)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AKM-Studio-Windows
+          path: desktop/release/*.exe
+          if-no-files-found: error
+      - name: Als Release veröffentlichen
+        if: github.ref_name == github.event.repository.default_branch
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v1.0.${{ github.run_number }}
+          name: AKM Studio (Desktop) 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: "false"
+          files: desktop/release/*.exe
