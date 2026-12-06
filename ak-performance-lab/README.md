@@ -93,3 +93,9 @@ GPL-Bibliotheken verwendet, die Software kann also auch kommerziell vertrieben w
 
 > Hinweis: Die Auswertung liefert Richtwerte und ersetzt keine Werkstattdiagnose. Eine Leistungssteigerung
 > muss in Deutschland eingetragen werden (§ 19 StVZO). Eingriffe in die Abgasreinigung sind verboten.
+
+## Logo und Schrift
+
+Logo-Schrift: **Alfa Slab One** (SIL Open Font License 1.1, `branding/fonts/OFL.txt`), im AK-Stil
+mit Λ statt A. Im Logo als Pfade eingebettet, also ohne installierte Schrift nutzbar.
+Neu erzeugen: `python branding/make_logo.py`.
