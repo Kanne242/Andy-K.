@@ -1,6 +1,7 @@
 """Verbindungs-Sitzung: Adapter öffnen, Werte zyklisch abfragen, aufzeichnen."""
 
 import csv
+import json
 import threading
 import time
 from datetime import datetime
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from .elm327 import BAUDRATES, Elm327, ElmError
 from .obd import Obd
+from .performance import compute_power
 from .pids import PIDS, TEXT_PIDS
 from .simulator import PROFILES, SimulatedAdapter
 
@@ -67,6 +69,9 @@ class Session:
         self.log_start = 0.0
         self.log_rows = 0
         self.watch = []  # vom Nutzer gewählte PIDs, leer = alle
+        self.perf_dir = log_dir.parent / "Messungen"
+        self.perf_dir.mkdir(parents=True, exist_ok=True)
+        self.perf = {"state": "aus", "msg": ""}
 
     # -- Verbinden -------------------------------------------------------
     def connect(self, port_id: str, baud: int = 0) -> None:
@@ -135,8 +140,12 @@ class Session:
             self.paused.clear()
 
     # -- Abfrageschleife ------------------------------------------------
+    PERF_PIDS = ("0C", "0D", "11", "49", "04", "0F", "33", "0B")
+
     def _live_pids(self) -> list:
         pids = [p for p in self.obd.supported if p in PIDS]
+        if self.perf["state"] in ("bereit", "misst"):
+            return [p for p in self.PERF_PIDS if p in pids]
         if self.watch:
             pids = [p for p in pids if p in self.watch]
         return pids
@@ -156,7 +165,16 @@ class Session:
             slow = [p for p in pids if not PIDS[p].fast]
             # Schnelle Werte jede Runde, langsame reihum (je Runde zwei)
             batch = fast + [slow[(cycle * 2 + i) % len(slow)] for i in range(min(2, len(slow)))]
+            perf = self.perf["state"] in ("bereit", "misst")
             if cycle == 0:
+                batch = pids
+            elif perf and not self.obd.multi_pid and "0C" in pids:
+                # Messfahrt: jede zweite Abfrage ist die Drehzahl, Rest reihum
+                rest = [p for p in pids if p != "0C"]
+                batch = []
+                for p in rest:
+                    batch += ["0C", p]
+            elif perf:
                 batch = pids
             elif not self.obd.multi_pid and "0C" in batch and len(batch) > 4:
                 # K-Line ist langsam: Drehzahl zwischendurch öfter lesen, damit sie flüssig läuft
@@ -175,9 +193,8 @@ class Session:
                     self.running = False
                     break
             now = time.time()
-            if not self.obd.multi_pid:
-                results.pop("0C", None)  # wurde bereits beim Lesen gespeichert
-            self._store(results, now)
+            if self.obd.multi_pid:
+                self._store(results, now)  # bei K-Line schon beim Lesen gespeichert
             if cycle % 10 == 0:
                 with self.elm.lock:
                     self.voltage = self.elm.battery_voltage()
@@ -193,6 +210,8 @@ class Session:
     def _store(self, results: dict, now: float) -> None:
         for code, value in results.items():
             self.values[code] = value
+            if self.perf["state"] in ("bereit", "misst"):
+                self._perf_feed(code, value, now)
             if code not in TEXT_PIDS and isinstance(value, (int, float)):
                 h = self.history.setdefault(code, [])
                 h.append((now, value))
@@ -212,13 +231,95 @@ class Session:
                 break
             try:
                 results[code] = self.obd.read(code)
-                if code == "0C":
-                    self._store({"0C": results[code]}, time.time())
+                if not self.obd.multi_pid:
+                    self._store({code: results[code]}, time.time())  # genauer Zeitstempel
             except ElmError:
                 errors += 1
         if batch and errors == len(batch) and not results:
             raise ElmError("keine Antwort")
         return results
+
+    # -- Leistungsmessung -------------------------------------------------
+    def perf_arm(self, vehicle: dict) -> None:
+        if not self.obd:
+            raise ElmError("Nicht verbunden")
+        if "0C" not in self.obd.supported or "0D" not in self.obd.supported:
+            raise ElmError("Das Fahrzeug liefert Drehzahl oder Geschwindigkeit nicht. Messung nicht möglich.")
+        self.perf = {"state": "bereit", "msg": "Bereit. Gang einlegen und Vollgas geben, die Messung startet automatisch.",
+                     "vehicle": vehicle, "rpm": [], "speed": [], "result": None}
+
+    def _perf_public(self) -> dict:
+        p = self.perf  # Referenz festhalten, der Messthread tauscht das Objekt aus
+        out = {k: v for k, v in p.items() if k in ("state", "msg", "result")}
+        if p.get("state") == "misst":
+            out["points"] = len(p.get("rpm", []))
+            out["seconds"] = round(time.time() - p.get("started", time.time()), 1)
+            out["max_rpm"] = p.get("max_rpm")
+        return out
+
+    def perf_cancel(self) -> None:
+        self.perf = {"state": "aus", "msg": "Messung abgebrochen."}
+
+    def _throttle_full(self) -> bool:
+        v = self.values
+        if isinstance(v.get("11"), (int, float)) and v["11"] >= 60:
+            return True
+        if isinstance(v.get("49"), (int, float)) and v["49"] >= 60:
+            return True
+        if "11" not in v and "49" not in v and isinstance(v.get("04"), (int, float)):
+            return v["04"] >= 75
+        return False
+
+    def _perf_feed(self, code: str, value, now: float) -> None:
+        p = self.perf
+        if code == "0D" and p["state"] == "misst":
+            p["speed"].append((now, value))
+            return
+        if code != "0C":
+            return
+        full = self._throttle_full()
+        if p["state"] == "bereit":
+            if full and value >= 1100:
+                p.update(state="misst", msg="Messung läuft … Vollgas halten bis kurz vor den Begrenzer.",
+                         rpm=[(now, value)], speed=[], started=now, max_rpm=value, low_since=None)
+                if isinstance(self.values.get("0D"), (int, float)):
+                    p["speed"].append((now, self.values["0D"]))
+            return
+        # misst
+        p["rpm"].append((now, value))
+        p["max_rpm"] = max(p["max_rpm"], value)
+        if not full:
+            p["low_since"] = p["low_since"] or now
+        else:
+            p["low_since"] = None
+        ended = (p["low_since"] and now - p["low_since"] > 0.6) or value < p["max_rpm"] - 300 \
+            or now - p["started"] > 45
+        if ended:
+            threading.Thread(target=self._perf_finish, daemon=True).start()
+            p["state"] = "berechne"
+            p["msg"] = "Berechne Leistung …"
+
+    def _perf_finish(self) -> None:
+        p = self.perf
+        rpm = p["rpm"]
+        top = max(range(len(rpm)), key=lambda i: rpm[i][1])
+        rpm = rpm[: top + 1]  # nur bis zur Höchstdrehzahl
+        capture = {"rpm": rpm, "speed": [s for s in p["speed"] if s[0] <= rpm[-1][0] + 0.5],
+                   "iat": self.values.get("0F") if isinstance(self.values.get("0F"), (int, float)) else None,
+                   "baro": self.values.get("33") if isinstance(self.values.get("33"), (int, float)) else None}
+        try:
+            result = compute_power(capture, p.get("vehicle") or {})
+        except ValueError as exc:
+            self.perf = {"state": "fehler", "msg": str(exc)}
+            return
+        name = datetime.now().strftime("%Y-%m-%d_%H-%M-%S") + ".json"
+        result["name"] = name
+        result["created"] = datetime.now().strftime("%d.%m.%Y %H:%M")
+        result["max_map"] = max((v for t, v in self.history.get("0B", []) if t >= rpm[0][0]), default=None)
+        with open(self.perf_dir / name, "w", encoding="utf-8") as f:
+            json.dump({**result, "capture": capture}, f, ensure_ascii=False)
+        self.perf = {"state": "fertig", "msg": f"Gemessen: {str(result['peak_ps']).replace('.', ',')} PS bei {result['peak_ps_rpm']} 1/min.",
+                     "result": result}
 
     # -- Aufzeichnung ---------------------------------------------------
     def start_log(self, label: str = "") -> str:
@@ -283,6 +384,7 @@ class Session:
             "voltage": self.voltage,
             "rate": self.rate,
             "now": time.time(),
+            "perf": self._perf_public(),
             "log": {"name": self.log_name, "rows": self.log_rows,
                     "seconds": round(time.time() - self.log_start) if self.log_name else 0},
         }

@@ -174,3 +174,52 @@ class Obd:
             if len(text) >= 17:
                 return text[-17:]
         return None
+
+    # -- Steuergerät --------------------------------------------------------
+    def _mode09(self, pid: str) -> dict:
+        """Mode-09-Daten je Steuergerät als Bytes (ohne Zähler/Laufnummer)."""
+        result = self.elm.query("09", pid, timeout=6.0)
+        out = {}
+        for ecu, messages in result.items():
+            raw = bytearray()
+            for msg in messages:
+                if len(msg) < 3 or msg[0] != 0x49 or f"{msg[1]:02X}" != pid:
+                    continue
+                raw.extend(msg[3:])  # CAN: Anzahl, K-Line: Laufnummer
+            if raw:
+                out[ecu] = bytes(raw)
+        return out
+
+    def read_ecu_info(self) -> dict:
+        """Steuergeräte-Kennung: Adresse, Kalibrierungs-ID, CVN, Name (soweit vorhanden)."""
+        def text(b):
+            return "".join(chr(x) for x in b if 0x20 <= x < 0x7F).strip()
+
+        ecus = {}
+        for pid, key in (("04", "calibration"), ("06", "cvn"), ("0A", "name")):
+            try:
+                data = self._mode09(pid)
+            except ElmError:
+                continue
+            for ecu, raw in data.items():
+                entry = ecus.setdefault(ecu, {"address": ecu})
+                if key == "cvn":
+                    entry[key] = " ".join(raw[i:i + 4].hex().upper() for i in range(0, len(raw), 4))
+                elif key == "calibration":
+                    parts = [text(raw[i:i + 16]) for i in range(0, len(raw), 16)]
+                    entry[key] = ", ".join(p for p in parts if p)
+                else:
+                    entry[key] = text(raw)
+        if not ecus:
+            # Mindestens die antwortende Adresse aus einer normalen Abfrage
+            try:
+                for ecu in self.elm.query("01", "00", expect=0):
+                    ecus[ecu] = {"address": ecu}
+            except ElmError:
+                pass
+        return {
+            "protocol": self.elm.protocol_name(),
+            "vin": self.vin,
+            "ecus": list(ecus.values()),
+            "extended": any(len(e) > 1 for e in ecus.values()),
+        }

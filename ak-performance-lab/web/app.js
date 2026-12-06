@@ -2,7 +2,7 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const COLORS = ["#ff3b30", "#0a84ff", "#30d158", "#ffd60a", "#bf5af2", "#64d2ff"];
+const COLORS = ["#e0263f", "#0a84ff", "#30d158", "#ffd60a", "#bf5af2", "#64d2ff"];
 const st = {
   status: "getrennt", info: {}, values: {}, history: {}, since: 0,
   selected: ["0C", "04"], recording: false, tab: "connect", logs: [], analysis: null,
@@ -62,6 +62,7 @@ function showTab(name) {
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
   if (name === "analysis") loadLogs();
   if (name === "live") requestAnimationFrame(drawLive);
+  if (name === "perf") openPerf();
 }
 
 // ---------- Verbindung ----------
@@ -141,6 +142,7 @@ function applySnapshot(s) {
     $("#connectMsg").textContent = s.error;
   }
   if (on !== wasConnected) { renderVehicle(); buildTiles(); }
+  applyPerf(s.perf || { state: "aus" }, on);
 }
 
 function renderVehicle() {
@@ -210,11 +212,11 @@ function drawGauge(canvas, value, max, label, unit, redFrom) {
   ctx.strokeStyle = "#232830";
   ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
   if (redFrom) {
-    ctx.strokeStyle = "rgba(255,59,48,.35)";
+    ctx.strokeStyle = "rgba(224,38,63,.35)";
     ctx.beginPath(); ctx.arc(cx, cy, r, a0 + (a1 - a0) * (redFrom / max), a1); ctx.stroke();
   }
   const grad = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
-  grad.addColorStop(0, "#ff7a1a"); grad.addColorStop(1, "#ff3b30");
+  grad.addColorStop(0, "#e0263f"); grad.addColorStop(1, "#ff5a6e");
   ctx.strokeStyle = grad;
   ctx.beginPath(); ctx.arc(cx, cy, r, a0, a0 + (a1 - a0) * frac); ctx.stroke();
   // Skala
@@ -467,7 +469,254 @@ $("#cmpBtn").onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-window.addEventListener("resize", () => { if (st.tab === "live") drawLive(); else if (st.analysis && st.tab === "analysis" && $("#logChart")) drawLogChart(); });
+// ---------- Performance ----------
+const perf = { state: "aus", runs: [], overlay: new Set(), current: null, loaded: {}, bodies: {} };
+const PERF_LABEL = { aus: "Leistungsmessung", bereit: "Bereit – warte auf Vollgas", misst: "Messung läuft",
+  berechne: "Berechne …", fertig: "Messung fertig", fehler: "Messung nicht auswertbar" };
+const BODY_NAMES = { kleinwagen: "Kleinwagen", kompakt: "Kompaktklasse", limousine: "Limousine", kombi: "Kombi", suv: "SUV", transporter: "Transporter / Bus" };
+const de1 = (v) => (typeof v === "number" ? v.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "–");
+
+function applyPerf(p, on) {
+  const card = $("#perfRun");
+  card.className = "card perf-run " + p.state;
+  $("#perfTitle").textContent = PERF_LABEL[p.state] || "Leistungsmessung";
+  if (p.msg || p.state === "aus") $("#perfMsg").textContent = p.msg || (on ? "Fahrzeugdaten prüfen, dann „Messung vorbereiten“." : "Erst unter Verbindung den Adapter verbinden.");
+  const active = p.state === "bereit" || p.state === "misst" || p.state === "berechne";
+  $("#perfArm").disabled = !on || active;
+  $("#perfArm").textContent = p.state === "fertig" || p.state === "fehler" ? "Nächste Messung" : "Messung vorbereiten";
+  $("#perfCancel").disabled = !active;
+  if (st.tab === "perf") {
+    const v = st.values;
+    $("#pRpm").textContent = typeof v["0C"] === "number" ? fmt(Math.round(v["0C"])) : "–";
+    $("#pKmh").textContent = typeof v["0D"] === "number" ? fmt(v["0D"]) : "–";
+    const thr = v["11"] ?? v["49"];
+    $("#pThr").textContent = typeof thr === "number" ? Math.round(thr) : "–";
+    $("#pPts").textContent = p.state === "misst" ? p.points : "–";
+    $("#pSec").textContent = p.state === "misst" ? `${de1(p.seconds)} s` : "";
+  }
+  if (p.state === "fertig" && perf.state !== "fertig" && p.result) {
+    loadRuns().then(() => showRun(p.result.name));
+    toast(p.msg);
+  }
+  perf.state = p.state;
+}
+
+async function openPerf() {
+  try {
+    const r = await api("/api/vehicle");
+    perf.bodies = r.bodies;
+    const f = $("#vehForm");
+    f.body.innerHTML = Object.entries(r.bodies).map(([k, v]) => `<option value="${esc(k)}">${esc(BODY_NAMES[k] || k)}</option>`).join("")
+      + '<option value="eigene">Eigener Wert</option>';
+    const v = r.vehicle;
+    for (const k of ["name", "mass", "drivetrain", "body", "cwa", "factory_ps", "factory_nm"]) {
+      if (!f[k]) continue;
+      const val = v[k] ?? "";
+      f[k].value = typeof val === "number" ? String(val).replace(".", ",") : val;
+    }
+  } catch (e) { toast(e.message); }
+  loadRuns();
+  loadTcLogs();
+}
+
+$("#vehForm").body.addEventListener("change", (ev) => {
+  const val = perf.bodies[ev.target.value];
+  if (val) $("#vehForm").cwa.value = String(val).replace(".", ",");
+});
+$("#vehForm").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const data = Object.fromEntries(new FormData(ev.target).entries());
+  try {
+    await api("/api/vehicle", data);
+    toast("Fahrzeugdaten gespeichert");
+    if (perf.current && await confirmDialog("Messung neu berechnen?", "Die angezeigte Messung mit den neuen Fahrzeugdaten neu berechnen?")) {
+      const r = await api("/api/perf/recalc", { file: perf.current });
+      perf.loaded[perf.current] = r;
+      renderRun(r);
+      loadRuns();
+    }
+  } catch (e) { toast(e.message); }
+};
+
+$("#perfArm").onclick = async () => {
+  try { await api("/api/perf/arm", {}); } catch (e) { toast(e.message); }
+};
+$("#perfCancel").onclick = async () => {
+  try { await api("/api/perf/cancel", {}); } catch (e) { toast(e.message); }
+};
+
+async function loadRuns() {
+  const r = await api("/api/perf/runs");
+  perf.runs = r.runs;
+  $("#runFolder").textContent = "Ordner: " + r.folder;
+  const list = $("#runList");
+  if (!r.runs.length) { list.innerHTML = '<li class="hint">Noch keine Messungen.</li>'; return; }
+  list.innerHTML = r.runs.map((x) => `
+    <li data-name="${esc(x.name)}" class="${x.name === perf.current ? "sel" : ""}">
+      <span class="run-name"><input type="checkbox" data-ov="${esc(x.name)}" ${perf.overlay.has(x.name) ? "checked" : ""} title="Im Diagramm überlagern">
+        <span>${esc(x.label || x.created || x.name)}${x.vehicle ? `<br><small class="hint">${esc(x.vehicle)}</small>` : ""}</span></span>
+      <span class="run-ps">${de1(x.peak_ps)} PS</span>
+      <span class="acts"><button data-ren="${esc(x.name)}" title="Umbenennen">✎</button><button data-del="${esc(x.name)}" title="Löschen">✕</button></span>
+    </li>`).join("");
+  list.querySelectorAll("li[data-name]").forEach((li) => li.addEventListener("click", (ev) => {
+    if (ev.target.closest(".acts") || ev.target.matches("input")) return;
+    showRun(li.dataset.name);
+  }));
+  list.querySelectorAll("[data-ov]").forEach((cb) => cb.addEventListener("change", async () => {
+    cb.checked ? perf.overlay.add(cb.dataset.ov) : perf.overlay.delete(cb.dataset.ov);
+    await ensureRuns([...perf.overlay]);
+    if (perf.current) renderRun(perf.loaded[perf.current]);
+  }));
+  list.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    if (!(await confirmDialog("Messung löschen?", b.dataset.del))) return;
+    await api("/api/perf/delete", { file: b.dataset.del });
+    perf.overlay.delete(b.dataset.del);
+    if (perf.current === b.dataset.del) { perf.current = null; $("#perfOut").innerHTML = '<p class="empty">Noch keine Messung ausgewählt.</p>'; }
+    loadRuns();
+  }));
+  list.querySelectorAll("[data-ren]").forEach((b) => b.addEventListener("click", async () => {
+    const label = prompt("Name der Messung (z. B. „vorher“, „neue Zündkerzen“):");
+    if (label === null) return;
+    await api("/api/perf/label", { file: b.dataset.ren, label });
+    if (perf.loaded[b.dataset.ren]) perf.loaded[b.dataset.ren].label = label;
+    loadRuns();
+  }));
+}
+
+async function ensureRuns(names) {
+  for (const n of names) if (!perf.loaded[n]) perf.loaded[n] = await api(`/api/perf/run?file=${encodeURIComponent(n)}`);
+}
+
+async function showRun(name) {
+  try {
+    await ensureRuns([name, ...perf.overlay]);
+    perf.current = name;
+    document.querySelectorAll("#runList li").forEach((li) => li.classList.toggle("sel", li.dataset.name === name));
+    renderRun(perf.loaded[name]);
+  } catch (e) { toast(e.message); }
+}
+
+function renderRun(r) {
+  const m = r.meta;
+  const vs = (pct) => (typeof pct === "number" ? `<div class="sub ${pct >= 0 ? "up" : "down"}">${pct >= 0 ? "+" : ""}${de1(pct)} % zur Werksangabe</div>` : "");
+  $("#perfOut").innerHTML = `
+    <div class="chart-head"><h2>${esc(r.label || r.created || r.name)} <small>${esc(r.vehicle?.name || "")}</small></h2>
+      <span class="q ${esc(r.quality)}">Messqualität: ${esc(r.quality)}</span></div>
+    <div class="peaks">
+      <div class="peak"><span>Leistung (Motor)</span><b class="ps">${de1(r.peak_ps)}</b><small>PS</small><div class="sub">bei ${fmt(r.peak_ps_rpm)} 1/min</div>${vs(r.vs_factory_pct)}</div>
+      <div class="peak"><span>Drehmoment</span><b>${de1(r.peak_nm)}</b><small>Nm</small><div class="sub">bei ${fmt(r.peak_nm_rpm)} 1/min</div>${vs(r.vs_factory_nm_pct)}</div>
+      <div class="peak"><span>Leistung</span><b>${de1(r.peak_kw)}</b><small>kW</small><div class="sub">nach DIN 70020</div></div>
+      <div class="peak"><span>Am Rad</span><b>${de1(r.peak_ps_wheel)}</b><small>PS</small><div class="sub">ohne Antriebsverluste</div></div>
+    </div>
+    <canvas id="dynoChart"></canvas>
+    <div id="dynoLegend" class="legend"></div>
+    <p class="hint">${fmt(m.rpm_from)}–${fmt(m.rpm_to)} 1/min in ${de1(m.duration_s)} s · ${m.samples} Messpunkte (${de1(m.rate_hz)}/s) ·
+      ${de1(m.kmh_per_1000)} km/h je 1.000 1/min · Luft ${m.iat ?? "–"} °C, ${de1(m.baro)} kPa · DIN-Faktor ${de1(m.din_factor)}</p>
+    ${(r.hints || []).map((h) => `<p class="hint">• ${esc(h)}</p>`).join("")}`;
+  drawDyno();
+}
+
+function drawDyno() {
+  const c = $("#dynoChart");
+  if (!c || !perf.current) return;
+  const main = perf.loaded[perf.current];
+  const runs = [main, ...[...perf.overlay].filter((n) => n !== perf.current).map((n) => perf.loaded[n]).filter(Boolean)].slice(0, 4);
+  const [ctx, w, h] = setupCanvas(c);
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 46, r: 46, t: 26, b: 30 };
+  const all = runs.flatMap((r) => r.curve);
+  const x0 = Math.floor(Math.min(...all.map((p) => p.rpm)) / 500) * 500;
+  const x1 = Math.ceil(Math.max(...all.map((p) => p.rpm)) / 500) * 500;
+  const nice = (v) => { const s = v <= 60 ? 10 : v <= 150 ? 25 : v <= 300 ? 50 : 100; return Math.ceil(v * 1.1 / s) * s; };
+  const psMax = nice(Math.max(...all.map((p) => p.ps)));
+  const nmMax = nice(Math.max(...all.map((p) => p.nm)));
+  const X = (r) => pad.l + ((r - x0) / (x1 - x0)) * (w - pad.l - pad.r);
+  const Y = (v, max) => pad.t + (1 - v / max) * (h - pad.t - pad.b);
+  ctx.font = "11px -apple-system, Segoe UI, sans-serif";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.t + ((h - pad.t - pad.b) * i) / 5;
+    ctx.strokeStyle = "#1f242b"; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = "#ff5a6e"; ctx.textAlign = "right"; ctx.fillText(Math.round(psMax * (1 - i / 5)), pad.l - 8, y + 4);
+    ctx.fillStyle = "#64d2ff"; ctx.textAlign = "left"; ctx.fillText(Math.round(nmMax * (1 - i / 5)), w - pad.r + 8, y + 4);
+  }
+  ctx.fillStyle = "#8b929c"; ctx.textAlign = "center";
+  for (let r = x0; r <= x1; r += 500) {
+    ctx.strokeStyle = "#171b21"; ctx.beginPath(); ctx.moveTo(X(r), pad.t); ctx.lineTo(X(r), h - pad.b); ctx.stroke();
+    if (r % 1000 === 0 && X(r) < w - pad.r - 40) ctx.fillText(r.toLocaleString("de-DE"), X(r), h - 10);
+  }
+  ctx.font = "bold 11px -apple-system, Segoe UI, sans-serif";
+  ctx.textAlign = "right"; ctx.fillStyle = "#ff5a6e"; ctx.fillText("PS", pad.l - 8, 11);
+  ctx.textAlign = "left"; ctx.fillStyle = "#64d2ff"; ctx.fillText("Nm", w - pad.r + 8, 11);
+  ctx.textAlign = "right"; ctx.fillStyle = "#8b929c"; ctx.fillText("1/min", w - pad.r, h - 10);
+  const dashes = [[], [7, 5], [2, 4], [10, 4, 2, 4]];
+  runs.forEach((r, i) => {
+    ctx.setLineDash(dashes[i]);
+    for (const [key, max, color] of [["ps", psMax, "#ff3b55"], ["nm", nmMax, "#4cc3ff"]]) {
+      ctx.strokeStyle = color; ctx.globalAlpha = i ? 0.75 : 1; ctx.lineWidth = i ? 2 : 3; ctx.lineJoin = "round";
+      ctx.beginPath();
+      r.curve.forEach((p, j) => (j ? ctx.lineTo(X(p.rpm), Y(p[key], max)) : ctx.moveTo(X(p.rpm), Y(p[key], max))));
+      ctx.stroke();
+    }
+  });
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // Spitzenwert markieren
+  const pk = main.curve.find((p) => p.rpm === main.peak_ps_rpm);
+  if (pk) {
+    ctx.fillStyle = "#ff3b55"; ctx.beginPath(); ctx.arc(X(pk.rpm), Y(pk.ps, psMax), 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e8eaed"; ctx.font = "bold 12px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`${de1(main.peak_ps)} PS`, X(pk.rpm), Y(pk.ps, psMax) - 10);
+  }
+  const dashCss = ["solid", "dashed", "dotted", "dashed"];
+  $("#dynoLegend").innerHTML = runs.map((r, i) => `<span style="--c:#e8eaed;border-bottom:2px ${dashCss[i]} #8b929c;padding-bottom:2px">${esc(r.label || r.created)} · ${de1(r.peak_ps)} PS / ${de1(r.peak_nm)} Nm</span>`).join("")
+    + '<span style="--c:#ff3b55">Leistung</span><span style="--c:#4cc3ff">Drehmoment</span>';
+}
+
+async function loadTcLogs() {
+  try {
+    const r = await api("/api/logs");
+    $("#tcLog").innerHTML = '<option value="">– ohne (nur Fehlerspeicher) –</option>' + r.logs.map((l) => `<option>${esc(l.name)}</option>`).join("");
+    if (r.logs.length) $("#tcLog").selectedIndex = 1;
+  } catch (e) { /* egal */ }
+}
+
+$("#tcBtn").onclick = async () => {
+  const out = $("#tcOut");
+  out.innerHTML = '<p class="hint">Prüfe …</p>';
+  const q = new URLSearchParams();
+  if ($("#tcLog").value) q.set("log", $("#tcLog").value);
+  if (perf.current) q.set("run", perf.current);
+  try {
+    const r = await api("/api/tuning-check?" + q);
+    out.innerHTML = `<div class="ampel ${r.verdict}"><i></i>${esc(r.text)}</div>
+      <ul class="checks">${r.checks.map((c) => `<li class="${c.state}"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></li>`).join("")}</ul>
+      <p class="hint warnline" style="margin-top:12px">${esc(r.legal)}</p>`;
+  } catch (e) { out.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+};
+
+$("#ecuBtn").onclick = async () => {
+  const out = $("#ecuOut");
+  out.innerHTML = '<p class="hint">Lese Steuergerät …</p>';
+  try {
+    const r = await api("/api/ecu");
+    out.innerHTML = `<dl class="info" style="margin-top:14px">
+      <dt>Protokoll</dt><dd>${esc(r.protocol)}</dd>
+      <dt>Fahrgestell-Nr.</dt><dd>${esc(r.vin || "nicht unterstützt")}</dd>
+      ${r.ecus.map((e) => `
+        <dt>Steuergerät</dt><dd>Adresse ${esc(e.address)}${e.name ? ` · ${esc(e.name)}` : ""}</dd>
+        <dt>Software-Stand</dt><dd>${esc(e.calibration || "nicht unterstützt")}</dd>
+        <dt>Prüfsumme (CVN)</dt><dd>${esc(e.cvn || "nicht unterstützt")}</dd>`).join("")}
+      </dl>
+      ${r.extended ? '<p class="hint">Tipp: Kennung notieren. Nach einem Software-Update oder Tuning ändert sich die CVN.</p>'
+        : '<p class="hint">Dieses Fahrzeug liefert keine erweiterte Kennung über OBD (bei älteren Fahrzeugen, z. B. Baujahr vor 2005, normal).</p>'}`;
+  } catch (e) { out.innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+};
+
+window.addEventListener("resize", () => {
+  if (st.tab === "live") drawLive();
+  else if (st.analysis && st.tab === "analysis" && $("#logChart")) drawLogChart();
+  else if (st.tab === "perf") drawDyno();
+});
 
 loadPorts().catch(() => toast("Programm nicht erreichbar"));
 poll();

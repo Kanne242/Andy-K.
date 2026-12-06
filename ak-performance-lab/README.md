@@ -1,7 +1,7 @@
 # AK PERFORMANCE//LAB
 
 **Fahrzeugdiagnose und Motor-Auswertung für Windows und Mac.** Version 1.0
-© 2026 AK. Alle Rechte vorbehalten.
+© 2026 AK Business. Alle Rechte vorbehalten.
 
 Liest über einen OBD-Adapter Live-Daten, Fehlerspeicher und die AU-Bereitschaft aus und wertet
 Aufzeichnungen automatisch aus. Funktioniert bei praktisch allen Autos mit OBD-Buchse
@@ -18,6 +18,7 @@ Aufzeichnungen automatisch aus. Funktioniert bei praktisch allen Autos mit OBD-B
 | **AU-Check** | Zeigt, ob alle Bereitschaftstests für die Abgasuntersuchung abgeschlossen sind |
 | **Aufzeichnung** | Knopf **REC** oben rechts. Speichert als CSV (öffnet sich in Excel und Numbers) |
 | **Auswertung** | Automatische Befunde in Klartext: Gemischregelung/Falschluft, Thermostat, Lambdasonde, Leerlauf, Unterdruck, Ladespannung, Batterie, Zündung unter Last. Dazu ein **Motor-Zustandswert von 0 bis 100** und ein **Vorher/Nachher-Vergleich** |
+| **Performance** | **Leistungsmessung** (PS, kW, Nm, Rad-PS) aus einer Volllast-Fahrt im Gang, startet und stoppt automatisch, mit Normkorrektur nach DIN 70020 und Diagramm. Messungen speichern, benennen und **überlagern (vorher/nachher)**, Vergleich zur Werksangabe. **Tuning-Check** als Ampel (Fehler, Gemisch, Klopfregelung, Kühlung, Turbo/Sauger) und **Steuergeräte-Kennung** (Software-Stand, Prüfsumme CVN) |
 | **Simulator** | Zwei eingebaute Testfahrzeuge (Fiat Panda K-Line und modernes CAN-Auto). So lässt sich alles ohne Auto ausprobieren |
 
 Läuft komplett **offline** auf dem eigenen Rechner. Es werden keine Daten verschickt.
@@ -55,7 +56,15 @@ Die Dateien sind nicht signiert. Windows zeigt deshalb evtl. „Der Computer wur
 4. Für eine gute Auswertung: **REC** drücken und 15 Minuten fahren, mit Leerlauf, Stadt und Landstraße.
    Danach unter **Auswertung** die Aufzeichnung anklicken.
 
-Aufzeichnungen liegen im Benutzerordner unter **`AK Performance Lab/Aufzeichnungen`**.
+5. Leistung messen: unter **Performance** Fahrzeugdaten eintragen (Gewicht inkl. Fahrer ist der
+   wichtigste Wert), **Messung vorbereiten**, im 3. Gang ab ca. 1.500 1/min Vollgas bis kurz vor den
+   Begrenzer. Nur auf abgesperrtem Gelände oder im Rahmen der Verkehrsregeln.
+
+Aufzeichnungen liegen im Benutzerordner unter **`AK Performance Lab/Aufzeichnungen`**, Leistungsmessungen
+unter **`AK Performance Lab/Messungen`**.
+
+Die Leistungsmessung ist eine Berechnung aus Drehzahl, Tempo und Fahrzeugdaten (wie bei
+Beschleunigungs-Messgeräten). Sie zeigt Veränderungen zuverlässig, ersetzt aber keinen Prüfstand.
 
 ## Aufbau (für Entwickler)
 
@@ -66,7 +75,8 @@ Aufzeichnungen liegen im Benutzerordner unter **`AK Performance Lab/Aufzeichnung
 | `akpl/pids.py` | Messwert-Definitionen mit deutschen Namen |
 | `akpl/dtc.py` | Fehlercode-Datenbank (Deutsch) |
 | `akpl/analysis.py` | Auswertung und Befunde |
-| `akpl/session.py` | Verbindung, Abfrage-Planung, Aufzeichnung |
+| `akpl/session.py` | Verbindung, Abfrage-Planung, Aufzeichnung, Messfahrt-Erkennung |
+| `akpl/performance.py` | Leistungsberechnung (Fahrphysik, DIN 70020) und Tuning-Check |
 | `akpl/simulator.py` | Simulierter Adapter mit Fahrzeugmodell |
 | `akpl/server.py` | Lokaler Webserver (nur 127.0.0.1) |
 | `web/` | Oberfläche, ohne externe Bibliotheken |
@@ -77,7 +87,7 @@ GPL-Bibliotheken verwendet, die Software kann also auch kommerziell vertrieben w
 ## Ausblick
 
 - Herstellerspezifische Daten (z. B. Fiat, VW, BMW): weitere Steuergeräte, Service-Rückstellung
-- Leistungsmessung (PS/Nm-Schätzung aus Beschleunigungsfahrt)
+- 0–100 km/h und Elastizitätsmessung (60–100 km/h)
 - Bluetooth-Adapter und Handy-Version
 - Kennfeld-Analyse für Tuning. Schreiben ins Steuergerät nur für ausgewählte, geprüfte Plattformen
 

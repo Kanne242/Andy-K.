@@ -11,8 +11,10 @@
 <header class="topbar">
   <div class="brand">
     <img src="icon.svg" alt="" class="brand-icon">
-    <span class="brand-ak">AK</span>
-    <span class="brand-name">PERFORMANCE<span class="slash">//</span>LAB</span>
+    <div class="brand-text">
+      <span class="brand-name">PERFORMANCE<span class="slash">//</span>LAB</span>
+      <span class="brand-by">by <b>AK BUSINESS</b></span>
+    </div>
   </div>
   <div class="top-status">
     <span id="statusPill" class="pill pill-off">Getrennt</span>
@@ -31,7 +33,8 @@
     <button class="tab" data-tab="dtc"><span class="ico">⚠</span>Fehlerspeicher</button>
     <button class="tab" data-tab="ready"><span class="ico">✓</span>AU-Check</button>
     <button class="tab" data-tab="analysis"><span class="ico">≋</span>Auswertung</button>
-    <div class="side-foot">v<span id="version">1.0</span><br>© 2026 AK<br>Alle Rechte vorbehalten</div>
+    <button class="tab" data-tab="perf"><span class="ico">⚡</span>Performance</button>
+    <div class="side-foot">v<span id="version">1.0</span><br>© 2026 AK Business<br>Alle Rechte vorbehalten</div>
   </nav>
 
   <main>
@@ -131,6 +134,87 @@
         </div>
         <div id="analysisOut" class="analysis-out">
           <p class="empty">Links eine Aufzeichnung wählen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section id="tab-perf" class="panel">
+      <h1>Performance <small>Leistungsmessung · Tuning-Check · Steuergerät</small></h1>
+      <div class="perf-top">
+        <div class="card perf-run" id="perfRun">
+          <div class="perf-state">
+            <span id="perfDot" class="perf-dot"></span>
+            <div>
+              <div id="perfTitle" class="perf-title">Leistungsmessung</div>
+              <div id="perfMsg" class="hint">Verbinden, Fahrzeugdaten prüfen, dann „Messung vorbereiten“.</div>
+            </div>
+          </div>
+          <div class="perf-live">
+            <div><span>Drehzahl</span><b id="pRpm">–</b><small>1/min</small></div>
+            <div><span>Tempo</span><b id="pKmh">–</b><small>km/h</small></div>
+            <div><span>Gas</span><b id="pThr">–</b><small>%</small></div>
+            <div><span>Messpunkte</span><b id="pPts">–</b><small id="pSec"></small></div>
+          </div>
+          <div class="row" style="margin:0">
+            <button id="perfArm" class="btn primary" disabled>Messung vorbereiten</button>
+            <button id="perfCancel" class="btn" disabled>Abbrechen</button>
+          </div>
+        </div>
+        <div class="card perf-howto">
+          <h2>So misst du richtig</h2>
+          <ol>
+            <li>Motor betriebswarm, gerade und ebene Strecke, kein Gegenwind.</li>
+            <li><b>3. Gang</b> (Kleinwagen) bzw. 2./3. Gang, bei ca. 1.500 1/min rollen.</li>
+            <li>Vollgas bis kurz vor den Begrenzer. Die Messung startet und endet automatisch.</li>
+            <li>Für sichere Werte 2–3 Messungen, am besten in beide Richtungen.</li>
+          </ol>
+          <p class="hint warnline">Nur auf abgesperrtem Gelände oder legal im Rahmen der Verkehrsregeln. Der Beifahrer bedient den Laptop.</p>
+        </div>
+      </div>
+
+      <div class="grid-perf">
+        <div>
+          <div class="card">
+            <h2>Fahrzeugdaten <small>bestimmen die Genauigkeit</small></h2>
+            <form id="vehForm" class="veh-form">
+              <label class="full">Bezeichnung<input name="name" placeholder="z. B. Fiat Panda 1.1"></label>
+              <label>Gewicht inkl. Fahrer <small>kg</small><input name="mass" inputmode="decimal"></label>
+              <label>Antrieb<select name="drivetrain">
+                <option value="front">Frontantrieb</option><option value="heck">Heckantrieb</option><option value="allrad">Allrad</option>
+              </select></label>
+              <label>Karosserie<select name="body"></select></label>
+              <label>Luftwiderstand cw·A <small>m²</small><input name="cwa" inputmode="decimal"></label>
+              <label>Werksangabe <small>PS</small><input name="factory_ps" inputmode="decimal" placeholder="optional"></label>
+              <label>Werksangabe <small>Nm</small><input name="factory_nm" inputmode="decimal" placeholder="optional"></label>
+              <div class="full row" style="margin:4px 0 0"><button class="btn" type="submit">Speichern</button>
+                <span class="hint">Gewicht: Leergewicht aus dem Fahrzeugschein (Feld G) + Fahrer + Beifahrer + Tank.</span></div>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Messungen</h2>
+            <p class="hint">Häkchen setzen = im Diagramm überlagern (vorher / nachher).</p>
+            <ul id="runList" class="loglist"></ul>
+            <p class="hint" id="runFolder"></p>
+          </div>
+        </div>
+        <div>
+          <div id="perfOut" class="card"><p class="empty">Noch keine Messung ausgewählt.</p></div>
+          <div class="grid2">
+            <div class="card">
+              <h2>Tuning-Check <small>Ampel</small></h2>
+              <p class="hint">Prüft, ob der Motor gesund genug für mehr Leistung ist: Fehlerspeicher, Gemisch, Klopfen, Kühlung, Turbo/Sauger.</p>
+              <label>Aufzeichnung für die Motor-Auswertung<select id="tcLog"></select></label>
+              <button id="tcBtn" class="btn primary">Prüfen</button>
+              <div id="tcOut"></div>
+            </div>
+            <div class="card">
+              <h2>Steuergerät</h2>
+              <p class="hint">Kennung des Motorsteuergeräts: Software-Stand (Kalibrierung) und Prüfsumme (CVN). Ändert sich die CVN, wurde die Software verändert.</p>
+              <button id="ecuBtn" class="btn primary">Steuergerät lesen</button>
+              <div id="ecuOut"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

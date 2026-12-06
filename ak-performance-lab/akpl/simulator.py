@@ -21,6 +21,10 @@ PROFILES = {
         "stored": [(0x01, 0x71)],          # P0171 Gemisch zu mager
         "pending": [(0x01, 0x35)],         # P0135 Lambdasonde Heizung
         "ltft": 8.6, "idle_leak": 4.5, "idle": 850, "max_rpm": 6000, "has_maf": False,
+        # Fiat Panda 1.1 (Werk: 40 kW / 54 PS bei 5000, 88 Nm bei 2750)
+        "torque": [(1000, 62), (2000, 80), (2750, 88), (3500, 86), (4250, 82), (5000, 76.4), (5500, 70), (6000, 62)],
+        "mass": 940, "cwa": 0.65, "turbo": False,
+        "ecu": None,
     },
     "can": {
         "label": "SIMULATOR · Modernes Fahrzeug (CAN)",
@@ -32,6 +36,10 @@ PROFILES = {
         "stored": [],
         "pending": [],
         "ltft": 1.6, "idle": 760, "max_rpm": 6500, "has_maf": True,
+        # 1.4-Turbo-Benziner (ca. 135 PS / 200 Nm)
+        "torque": [(1000, 120), (1500, 200), (4000, 200), (5000, 190), (6000, 155), (6500, 135)],
+        "mass": 1350, "cwa": 0.68, "turbo": True,
+        "ecu": {"cal": "AKSIM-CAL-0815", "cvn": bytes.fromhex("1A2B3C4D"), "name": "ECM-EngineControl"},
     },
 }
 
@@ -45,8 +53,24 @@ def _bitmask(pids: list, base: int) -> bytes:
     return value.to_bytes(4, "big")
 
 
+RATIOS = [0, 140, 75, 52, 40, 33]  # 1/min je km/h pro Gang
+
+
+def _interp(table, x):
+    if x <= table[0][0]:
+        return table[0][1]
+    for (x0, y0), (x1, y1) in zip(table, table[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return table[-1][1]
+
+
 class Engine:
-    """Einfaches Motormodell: Warmlauf, Leerlauf, Stadt- und Landstraßenfahrt."""
+    """Motor- und Fahrzeugmodell mit Fahrphysik.
+
+    Zyklus: Leerlauf, Anfahren, Volllast-Messfahrt im 3. Gang bis kurz vor den
+    Begrenzer (für die Leistungsmessung), Konstantfahrt, Ausrollen.
+    """
 
     def __init__(self, profile: dict):
         self.p = profile
@@ -54,36 +78,71 @@ class Engine:
         self.coolant = 14.0
         self.last = self.start
         self.o2_phase = 0.0
+        self.phase, self.phase_t = "idle", 0.0
+        self.speed = 0.0
+        self.fixed_gear = None
+
+    def _set(self, phase):
+        self.phase, self.phase_t = phase, 0.0
+
+    def _physics(self, dt, gear):
+        """Volllast-Beschleunigung in festem Gang (Euler-Integration)."""
+        p = self.p
+        ratio = RATIOS[gear]
+        rpm = max(1000.0, self.speed * ratio)
+        v = max(0.5, self.speed / 3.6)
+        torque = _interp(p["torque"], rpm)
+        f_drive = torque * 0.88 * (2 * math.pi / 60) * ratio * 3.6
+        f_res = 0.013 * p["mass"] * 9.81 + 0.5 * 1.2 * p["cwa"] * v * v
+        a = (f_drive - f_res) / (p["mass"] * 1.05)
+        self.speed += a * dt * 3.6
 
     def state(self) -> dict:
         now = time.monotonic()
-        dt = now - self.last
+        dt = max(0.0, now - self.last)
         self.last = now
         t = now - self.start
-        cycle = t % 90  # 90-Sekunden-Fahrzyklus
-        if cycle < 20:  # Leerlauf
-            speed, throttle = 0.0, 0.0
-        elif cycle < 35:  # Beschleunigen
-            k = (cycle - 20) / 15
-            speed, throttle = 95 * k, 55 + 30 * math.sin(k * math.pi)
-        elif cycle < 65:  # Konstantfahrt
-            speed, throttle = 95 + 4 * math.sin(t / 3), 22
-        elif cycle < 80:  # Verzögern
-            k = (cycle - 65) / 15
-            speed, throttle = 95 * (1 - k), 0.0
-        else:
-            speed, throttle = 0.0, 0.0
+        self.phase_t += dt
+        ph, pt = self.phase, self.phase_t
+        throttle, gear = 0.0, None
+        if ph == "idle":
+            self.speed = 0.0
+            if pt > 18:
+                self._set("launch")
+        elif ph == "launch":
+            self.speed, throttle = min(25.0, 25 * pt / 8), 35.0
+            if pt >= 8:
+                self._set("pull")
+        elif ph == "pull":
+            gear, throttle = 3, 90.0
+            self._physics(dt, 3)
+            if self.speed * RATIOS[3] >= self.p["max_rpm"] * 0.97:
+                self._set("cruise")
+        elif ph == "cruise":
+            target = 90.0
+            self.speed += (target - self.speed) * min(1.0, dt * 0.3)
+            throttle = 22.0
+            if pt > 25:
+                self._set("coast")
+        elif ph == "coast":
+            self.speed = max(0.0, self.speed - 7.0 * dt)
+            if self.speed <= 0:
+                self._set("idle")
+        speed = self.speed
 
-        gear = 1 + sum(speed > v for v in (18, 35, 55, 75))
-        ratio = [0, 140, 75, 52, 40, 33][gear]
-        rpm = max(self.p["idle"] + 200, speed * ratio + (throttle * 8 if speed > 1 else 0))
+        if gear is None:
+            gear = 1 + sum(speed > v for v in (18, 35, 55, 75))
         if speed < 1:
             rpm = self.p["idle"] + (150 if self.coolant < 50 else 0) + random.uniform(-25, 25)
+        else:
+            rpm = max(self.p["idle"] + 200, speed * RATIOS[gear])
         rpm = min(rpm, self.p["max_rpm"])
 
         self.coolant += (90.5 - self.coolant) * min(1.0, dt * 0.02 * (1 + throttle / 40))
         load = min(100.0, 18 + throttle * 0.9 + random.uniform(-2, 2))
         map_kpa = 30 + throttle * 0.7 + random.uniform(-1, 1)
+        if self.p.get("turbo") and throttle > 50:
+            map_kpa += 70 * min(1.0, max(0.0, (rpm - 1300) / 600))
         closed_loop = self.coolant > 45 and throttle < 80
         self.o2_phase += dt * (2.5 if closed_loop else 0.0)
         o2 = 0.45 + 0.4 * math.sin(self.o2_phase * math.tau) if closed_loop else 0.1
@@ -246,6 +305,15 @@ class SimulatedAdapter:
             if mode == "09" and cmd[2:4] == "02" and self.profile["vin"]:
                 vin = self.profile["vin"].encode("ascii")
                 return self._fmt(bytes([0x49, 0x02, 0x01]) + vin)
+            ecu = self.profile.get("ecu")
+            if mode == "09" and ecu:
+                pid = cmd[2:4]
+                if pid == "04":
+                    return self._fmt(bytes([0x49, 0x04, 0x01]) + ecu["cal"].encode().ljust(16, b"\0"))
+                if pid == "06":
+                    return self._fmt(bytes([0x49, 0x06, 0x01]) + ecu["cvn"])
+                if pid == "0A":
+                    return self._fmt(bytes([0x49, 0x0A, 0x01]) + ecu["name"].encode().ljust(20, b"\0"))
         except ValueError:
             return ["?"]
         return ["NO DATA"]
