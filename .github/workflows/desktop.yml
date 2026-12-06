@@ -58,27 +58,36 @@ jobs:
             Windows: AKM-Studio-…-Setup.exe (Installer) oder …-portable.exe (ohne Installation).
             macOS: .dmg (Apple Silicon = arm64, Intel = x64). Linux: .AppImage.
 
-  # Windows-Installer unter Linux mit Wine bauen: Der Repo-Name endet auf einen Punkt („Andy-K.“),
-  # solche Ordner kann Windows nicht anlegen, deshalb scheitert ein Windows-Runner schon beim Auschecken.
+  # Windows: Der Repo-Name endet auf einen Punkt („Andy-K.“). Solche Ordner kann Windows nicht anlegen,
+  # deshalb scheitert actions/checkout im Standard-Arbeitsordner. Der Code wird stattdessen nach C:\akm geholt.
   windows:
-    runs-on: ubuntu-latest
-    container: electronuserland/builder:wine
-    env:
-      HOME: /root   # Wine verweigert das vom Runner gemountete /github/home (gehört einem anderen Benutzer)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: C:\
     steps:
-      - uses: actions/checkout@v5
+      - name: Code holen (nach C:\akm)
+        run: |
+          git init akm
+          cd akm
+          git remote add origin https://github.com/${{ github.repository }}.git
+          git -c protocol.version=2 fetch --depth 1 origin ${{ github.sha }}
+          git checkout FETCH_HEAD
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Abhängigkeiten installieren
-        working-directory: desktop
+        working-directory: C:\akm\desktop
         run: npm ci
       - name: Windows-Installer bauen (Setup + Portable)
-        working-directory: desktop
+        working-directory: C:\akm\desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
           name: AKM-Studio-Windows
-          path: desktop/release/*.exe
+          path: C:\akm\desktop\release\*.exe
           if-no-files-found: error
       - name: Als Release veröffentlichen
         if: github.ref_name == github.event.repository.default_branch
@@ -88,4 +97,4 @@ jobs:
           name: AKM Studio (Desktop) 1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: "false"
-          files: desktop/release/*.exe
+          files: C:/akm/desktop/release/*.exe
