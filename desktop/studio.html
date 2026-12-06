@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKM Studio</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/visualizer.css">
+<style>
+  :root { --bg:#d9dadc; --panel:#e6e7e8; --fg:#17181a; --mute:#55585d; --rule:#b9bbbf; --acc:#d9822b;
+    --disp:"Michroma",sans-serif; --body:"Barlow",Arial,sans-serif; --mono:"IBM Plex Mono",monospace; color-scheme:light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141516; --panel:#1d1e20; --fg:#e9e9ea; --mute:#a2a5aa; --rule:#3a3c40; --acc:#f09a3e; color-scheme:dark; } }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:var(--bg); color:var(--fg); font-family:var(--body); }
+  main { max-width:1080px; margin:0 auto; padding:56px 40px 64px; }
+  h1 { font-family:var(--disp); font-weight:400; font-size:34px; letter-spacing:.05em; margin:0; }
+  .sub { font-family:var(--mono); font-size:12px; letter-spacing:.28em; text-transform:uppercase; color:var(--mute); margin:10px 0 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; margin-top:44px; }
+  a.card { display:flex; flex-direction:column; gap:10px; min-height:190px; padding:16px 16px 18px; background:var(--panel);
+    border-top:2px solid var(--fg); color:inherit; text-decoration:none; }
+  a.card:hover, a.card:focus-visible { border-top-color:var(--acc); outline:none; }
+  a.card:hover h2, a.card:focus-visible h2 { color:var(--acc); }
+  .num { font-family:var(--mono); font-size:13px; letter-spacing:.2em; color:var(--mute); }
+  h2 { font-family:var(--disp); font-weight:400; font-size:17px; letter-spacing:.07em; margin:0; text-transform:uppercase; }
+  p { margin:0; color:var(--mute); font-size:15px; line-height:1.45; }
+  .key { margin-top:auto; font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); }
+  footer { margin-top:48px; border-top:1px solid var(--rule); padding-top:12px; font-family:var(--mono); font-size:11.5px;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--mute); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AKM STUDIO</h1>
+  <p class="sub">AK Business · Andy Kay · Comrade East · AK UNIT · PHASE//FORGE</p>
+  <div class="grid">
+    <a class="card" href="/visualizer/"><span class="num">01</span><h2>Visualizer</h2>
+      <p>Beat-synchrone Musikvideos in den Looks deiner vier Projekte, bis 4K / 60 fps.</p><span class="key">Strg + 1</span></a>
+    <a class="card" href="/zombie/"><span class="num">02</span><h2>Zombie-Disco</h2>
+      <p>Kindgerechte Zombie-Tanzfilme mit eigenen Figuren, Szenen und Musik.</p><span class="key">Strg + 2</span></a>
+    <a class="card" href="/"><span class="num">03</span><h2>AKM Tube</h2>
+      <p>Video-Player für deine Releases, Playlists und eigenen Dateien.</p><span class="key">Strg + 3</span></a>
+    <a class="card" href="/epub/"><span class="num">04</span><h2>E-Books</h2>
+      <p>EPUB-Reader mit Vorlesen und Hörfassung.</p><span class="key">Strg + 4</span></a>
+  </div>
+  <footer><span>Zurück zur Startseite: Strg + 0</span><span>Vollbild: F11</span><span id="gpu">GPU: –</span></footer>
+</main>
+<script>
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    document.getElementById('gpu').textContent = 'GPU: ' + (gl ? (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'WebGL2 aktiv') : 'kein WebGL2');
+  } catch {}
+</script>
+</body>
+</html>

@@ -25,8 +25,10 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 |---|---|
 | `web/` | Die eigentliche App (HTML/CSS/JS, PWA, ohne Build-Schritt) |
 | `android/` | Kleine Android-Hülle (WebView) für Fire TV, Android TV und Android-Handys |
+| `desktop/` | Desktop-App „AKM Studio“ (Electron) für Windows, macOS und Linux |
 | `server/` | Sync-Server: Cloudflare Worker (`worker.js`) oder Node.js zum Selbst-Hosten (`node-server.js`) |
 | `.github/workflows/android.yml` | Baut die APK automatisch bei jedem Push |
+| `.github/workflows/desktop.yml` | Baut die Desktop-Installer (Windows, macOS, Linux) bei jedem Push |
 
 ## Browser und Handy
 
@@ -40,12 +42,35 @@ Lokal testen: `cd web && python3 -m http.server 8080`, dann http://localhost:808
 Im Menü unter **Visualizer** oder direkt unter `…/visualizer/`.
 
 - Track laden (WAV, FLAC, MP3, AIFF …) oder Live-Eingang (Mikro / Line-In) nutzen
-- Vier Projekt-Looks: Andy Kay (Deep-Nebel), Comrade East (Konstruktivismus Rot/Schwarz), AK UNIT (Neon-Grid), PHASE//FORGE (Industrie-Tunnel, Glitch)
+- Vier Projekt-Looks nach den Brand-Bildern: Andy Kay (Rost, Kupferringe, Betonpfeiler), Comrade East (roter Stern mit Flügeln, Zahnrad, Beton), AK UNIT (Eklipse-Korridor, Rahmen-Tunnel, rotes Dreieck), PHASE//FORGE (Metallringe mit Bolzen, oranges Kreuz-Leuchten, Bunker)
+- Wählbare Effekte: Waveform, Equalizer, Kreis-Spektrum, Partikel/Funken, Scanlines, Filmkorn, Kamera-Puls
+- Logo-Overlay mit Größe, Position, Bass-Puls und Freistellen (runde Maske, Schwarz oder Weiß/Karo entfernen)
 - Bassdrum-Erkennung steuert Ringe, Strobe, Glitch und Bildwechsel
 - Optional Bild oder KI-Clip als Hintergrund, inkl. Prompt-Vorlagen je Projekt
 - Export als Video in 16:9, 9:16, 1:1, 4:5 bis 4K / 60 fps; Ausschnitt per Start und Länge (z. B. 30 s ab dem Drop für Reels)
 - Rendering per WebGL2 auf der GPU, Audio gestreamt, Export über den Hardware-Encoder direkt auf die Festplatte (Chrome / Edge). Der RAM wird kaum belastet.
 - Während der Aufnahme den Tab im Vordergrund lassen, sonst drosselt der Browser das Rendern.
+
+## Desktop-App „AKM Studio“ (Windows, macOS, Linux)
+
+Visualizer, Zombie-Disco, AKM Tube und E-Books als eigenes Programm mit Startseite, ohne Browser und komplett offline
+(Schriften sind lokal eingebunden).
+
+- **Windows:** `AKM-Studio-…-Setup.exe` (Installer mit Desktop-Verknüpfung) oder `…-portable.exe` (ohne Installation).
+  Alternativ die ZIP entpacken und `AKM Studio.exe` starten. Die App ist nicht signiert: Bei „Der Computer wurde durch
+  Windows geschützt“ auf **Weitere Informationen → Trotzdem ausführen** klicken.
+- **macOS:** `.dmg` öffnen, App in „Programme“ ziehen. Beim ersten Start Rechtsklick → **Öffnen** (nicht signiert).
+- **Linux:** `.AppImage` ausführbar machen und starten.
+
+Vorteile gegenüber dem Browser:
+- Rendert auch weiter, wenn das Fenster im Hintergrund liegt, so bricht der Export nicht ein
+- Nutzt bei Laptops mit zwei Grafikchips die starke GPU (Hilfe → Grafikkarte anzeigen)
+- Mikrofon / Line-In ohne Nachfrage, Menü mit Kurztasten: Strg+1 Visualizer, Strg+2 Zombie-Disco, Strg+3 AKM Tube, Strg+4 E-Books, Strg+0 Startseite, F11 Vollbild
+
+Die Installer baut GitHub Actions bei jedem Push automatisch (Actions → „Desktop-App“ → Artefakte). Auf dem Haupt-Branch
+erscheinen sie zusätzlich als Release „AKM Studio (Desktop)“.
+
+Selbst bauen: `cd desktop && npm install`, dann `npm start` (testen) oder `npm run dist:win` / `dist:mac` / `dist:linux`.
 
 ## AKM Zombie-Disco
 
