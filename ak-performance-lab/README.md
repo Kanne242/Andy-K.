@@ -96,6 +96,6 @@ GPL-Bibliotheken verwendet, die Software kann also auch kommerziell vertrieben w
 
 ## Logo und Schrift
 
-Logo-Schrift: **Alfa Slab One** (SIL Open Font License 1.1, `branding/fonts/OFL.txt`), im AK-Stil
-mit Λ statt A. Im Logo als Pfade eingebettet, also ohne installierte Schrift nutzbar.
+Monogramm „ΛK“ in **Alfa Slab One** (SIL Open Font License 1.1, `branding/fonts/OFL.txt`), das A als Λ,
+mit verdünnten Strichen. Schriftzug in Inter. Alles als Pfade eingebettet.
 Neu erzeugen: `python branding/make_logo.py`.

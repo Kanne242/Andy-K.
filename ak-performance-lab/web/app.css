@@ -25,8 +25,7 @@ code { background: var(--panel2); padding: 1px 6px; border-radius: 4px; font-siz
   background: linear-gradient(180deg, #111419, #0b0d10);
 }
 .brand { display: flex; align-items: center; gap: 12px; }
-.brand-icon { width: 42px; height: 42px; }
-.brand-word { height: 40px; display: block; }
+.brand-icon { width: 40px; height: 40px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
 .brand-by { font-size: 10.5px; letter-spacing: .14em; color: var(--muted); margin-top: 3px; }
 .brand-by b { color: var(--accent); font-weight: 800; }
@@ -248,5 +247,5 @@ dialog p { color: var(--muted); line-height: 1.5; }
   .side-foot { display: none; }
   .grid2, .grid-analysis, .grid-perf, .perf-top { grid-template-columns: 1fr; }
   .peaks, .perf-live { grid-template-columns: 1fr 1fr; }
-  .brand-word { display: none; }
+  .brand-name { display: none; }
 }
