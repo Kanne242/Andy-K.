@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKM Commerce Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: nüchternes Arbeitswerkzeug eines Shop-Betreuers, klar wie ein Kundenbericht.
+   IDEA: ein Mischpult für Shops: jeder Kanal ein Kennwert, jeder Regler eine Maßnahme.
+   PICTURE: der Umsatz-/Besucherverlauf groß im ersten Bild, darunter der Kauf-Trichter.
+   COLOUR and TYPE: AKM-Schwarz, Papierweiß, AKM-Rot als einziger Akzent; Barlow Condensed + Inter.
+   LAYOUT: Kopfleiste mit Projektwahl, Reiter, dann Befund, Kennzahlen, Grafik, Maßnahmen. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f2ef,#0b0b0f);--bg2:light-dark(#ffffff,#15151c);--bg3:light-dark(#e7e5e0,#1f1f29);
+ --ink:light-dark(#141418,#ececf1);--mut:light-dark(#5e5e68,#9a9aa8);--line:light-dark(#d8d6d0,#2a2a36);
+ --acc:#e0263f;--acc2:light-dark(#b81830,#ff5a6e);--ok:light-dark(#1d7a46,#4cc47f);--warn:light-dark(#9a6200,#f0b44c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 10px}small,.mut{color:var(--mut)}.mut{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font-weight:600}
+button:hover{border-color:var(--mut)}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover{background:var(--acc2);border-color:var(--acc2)}
+.ghost{background:none}.x{min-height:36px;padding:0 10px;font-weight:500}
+label{display:block;font-size:14px;color:var(--mut)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+[hidden]{display:none!important}
+.top{background:#0b0b0f;color:#ececf1;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.logo{background:var(--acc);color:#fff;font:700 18px "Barlow Condensed",sans-serif;padding:3px 9px;border-radius:6px;letter-spacing:.5px}
+.brand{display:flex;gap:10px;align-items:center;font:700 22px "Barlow Condensed",sans-serif;margin-right:auto;text-decoration:none;color:inherit}
+.top select{width:auto;max-width:280px;background:#15151c;color:#ececf1;border-color:#2a2a36}
+.top button{background:#15151c;color:#ececf1;border-color:#2a2a36}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);background:#15151c;border-bottom:3px solid var(--acc)}
+.tabs a{flex:none;color:#bcbcc8;text-decoration:none;padding:13px 14px;font-weight:600;font-size:15px;border-radius:8px 8px 0 0}
+.tabs a[aria-current]{background:var(--acc);color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 60px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,24px);margin-bottom:18px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;gap:8px;margin-bottom:22px}.hero p{font-size:17px;max-width:70ch}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:18px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}.up{color:var(--ok)}.dn{color:var(--acc2)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars .b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars .t{background:var(--bg3);border-radius:6px;height:26px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bars .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sug{border-left:4px solid var(--line);padding:12px 14px;margin:10px 0;background:var(--bg);border-radius:0 10px 10px 0}
+.sug.p1{border-color:var(--acc)}.sug.p2{border-color:var(--warn)}.sug.p3{border-color:var(--ok)}
+.sug h3{font-size:20px}.sug .meta{font-size:13px;color:var(--mut);margin-bottom:4px}.sug ul{margin:6px 0 0;padding-left:20px}
+.imp{font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:13px;color:var(--mut);font-weight:600}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input,td select{min-height:38px;padding:6px 8px}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--bg3);white-space:nowrap}
+.pill.bad{background:var(--acc);color:#fff}.pill.good{background:var(--ok);color:#fff}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--acc)}
+.chk em{font-style:normal;font-size:12px;color:#fff;background:var(--acc);border-radius:4px;padding:1px 6px;margin-left:6px}
+.prog{height:10px;background:var(--bg3);border-radius:6px;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--ok)}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;z-index:10}
+.modal .card{width:min(640px,100%);max-height:90vh;overflow:auto;margin:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b0b0f;color:#fff;padding:12px 18px;border-radius:10px;border:1px solid var(--acc);z-index:20}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:12px}
+.rep{max-width:900px}.rep .cover{background:#0b0b0f;color:#ececf1;border-radius:12px;padding:28px;margin-bottom:18px}
+.rep .cover h1{color:#fff}.rep .cover .mut{color:#bcbcc8}
+.scroll{overflow-x:auto}pre{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
+ .bars .b{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto;font-size:13px}.top select{max-width:100%;flex:1}}
+@media print{.top,.tabs,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}.card{break-inside:avoid;border-color:#ccc}}
+@media(prefers-reduced-motion:no-preference){.bars .t i,.prog i{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#uebersicht"><span class="logo">AKM</span>Commerce Studio</a>
+  <select id="proj" aria-label="Projekt wählen"></select>
+  <button id="bNew" class="pri">+ Neues Projekt</button>
+  <button id="bIO">Sichern / Laden</button>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#uebersicht">Übersicht</a><a href="#struktur">Shop-Aufbau</a><a href="#kennzahlen">Kennzahlen</a>
+  <a href="#analyse">Analyse &amp; Maßnahmen</a><a href="#launch">Launch-Check</a><a href="#bericht">Kundenbericht</a>
+</nav>
+<main id="view"><p class="mut">Lade …</p></main>
+<div id="modal"></div>
+<script>
+{
+const KEY='akm-commerce-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0};
+const nf=(v,d=0)=>isFinite(v)?v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const eur=v=>isFinite(v)?v.toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:Math.abs(v)<100?2:0}):'–';
+const pct=(v,d=1)=>isFinite(v)?nf(v*100,d)+' %':'–';
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const mLabel=k=>{const [y,m]=k.split('-');return MON[+m-1]+' '+y};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+
+/* ---------- Branchen-Vorlagen (Richtwerte, je nach Shop stark abweichend) ---------- */
+const PRESETS={
+ streetwear:{label:'Streetwear / Fashion',bench:{cr:.018,aov:65,ret:.25,cart:.08},
+  cats:['Neu & Drops','T-Shirts','Hoodies & Sweater','Jacken','Hosen','Caps & Mützen','Accessoires','Sale'],
+  tips:['Limitierte Drops mit Countdown und Vorab-Mail an die Liste: erzeugt Knappheit und planbare Umsatzspitzen.','Größentabelle mit Maßen am Modell („Model 1,85 m trägt L“) senkt die Retouren am stärksten.','Kundenfotos (UGC) und Instagram/TikTok-Reels direkt auf der Produktseite einbinden.','Bundles: Hoodie + Cap oder 3 Shirts zum Paketpreis heben den Bestellwert.']},
+ musik:{label:'Musik & Releases',bench:{cr:.025,aov:22,ret:.01,cart:.07},
+  cats:['Releases (WAV/MP3)','Vinyl & CD','Sample-Packs & Presets','Merch','Bundles','Gutscheine'],
+  tips:['Jedes Release als Bundle anbieten: Vinyl + Download + Shirt, dazu Pre-Order mit Sofort-Download eines Tracks.','Hörproben (60–90 s) direkt auf der Produktseite, Waveform-Player statt externer Links.','Projekte sauber trennen (Andy Kay, Comrade East, AK UNIT, PHASE//FORGE) als eigene Kollektionen mit eigenem Look.','Fans über Pre-Save und Newsletter binden; Bandcamp-Fridays und Label-Nights als Verkaufsanlässe nutzen.']},
+ handwerk:{label:'Handwerk & Werkzeug',bench:{cr:.022,aov:95,ret:.08,cart:.07},
+  cats:['Elektrowerkzeug','Handwerkzeug','Befestigung & Verbrauch','Arbeitsschutz','Digitale Vorlagen (Kalkulation, Backoffice)','Sets & Angebote'],
+  tips:['Kurze Anwendungsvideos aus der Praxis („so setze ich den Dübel richtig“) schaffen Vertrauen, das Händler-Shops nicht haben.','Staffelpreise und Nettopreis-Ansicht für Betriebe (B2B-Login) anbieten.','Digitale Backoffice-Vorlagen als Einstiegsprodukt mit Sofort-Download, danach Beratung oder Software verkaufen.','Verbrauchsmaterial als Nachkauf-Erinnerung per Mail nach 4–8 Wochen.']},
+ digital:{label:'Digitale Produkte',bench:{cr:.03,aov:29,ret:.01,cart:.06},
+  cats:['Vorlagen','Kurse','E-Books','Software & Tools','Bundles'],
+  tips:['Kostenloses Einstiegsprodukt (Lead-Magnet) gegen E-Mail, danach Bezahlprodukt per Mailserie.','Vorschau-Seiten und Screenshots zeigen, was genau geliefert wird.','Upsell direkt nach dem Kauf (One-Click) auf der Danke-Seite.']},
+ allgemein:{label:'Kundenshop (allgemein)',bench:{cr:.02,aov:70,ret:.12,cart:.08},
+  cats:['Neuheiten','Bestseller','Kategorie 1','Kategorie 2','Zubehör','Sale'],
+  tips:['Startseite: oben das stärkste Produkt und ein klares Nutzenversprechen, keine Slider.','Bewertungen sammeln (Google, Trusted Shops) und auf Produktseiten zeigen.','Versandkostenfrei-Grenze knapp über dem heutigen Bestellwert setzen.']}
+};
+const PLATFORMS=['Shopify','WooCommerce','Shopware','Etsy','Bandcamp','Gambio','JTL-Shop','Eigene Lösung'];
+
+/* ---------- Launch-Checkliste (Stand Dez. 2026, keine Rechtsberatung) ---------- */
+const CHECKS=[
+ ['Recht & Pflichten (DE/EU)',[
+  ['impressum','Impressum vollständig (§ 5 DDG), von jeder Seite erreichbar',1],
+  ['agb','AGB passend zu Sortiment und Zielgruppe (B2C/B2B)',1],
+  ['widerruf','Widerrufsbelehrung und Muster-Widerrufsformular',1],
+  ['dse','Datenschutzerklärung inkl. aller Zahlungs-, Versand- und Tracking-Dienste',1],
+  ['cookie','Cookie-Banner mit gleichwertiger Ablehnen-Option (TDDDG)',1],
+  ['preis','Preise inkl. MwSt., Versandkosten-Hinweis, Grundpreise wo nötig (PAngV)',1],
+  ['button','Bestellbutton „zahlungspflichtig bestellen“',1],
+  ['lucid','Verpackungsregister LUCID + Beteiligung an einem dualen System',1],
+  ['gpsr','Produktsicherheit (GPSR): Hersteller/Verantwortlicher und Warnhinweise je Produkt',1],
+  ['bfsg','Barrierefreiheit (BFSG) geprüft, Kleinstunternehmen sind ausgenommen',1],
+  ['odr','Veralteten Link zur EU-OS-Plattform entfernt (abgeschaltet seit 20.07.2025)',1],
+  ['oss','EU-Versand: OSS-Verfahren ab 10.000 € Auslandsumsatz geprüft',1],
+  ['textil','Textilkennzeichnung (Materialangaben) bei jedem Artikel',1,['streetwear']],
+  ['elektro','ElektroG: WEEE-Registrierung (Stiftung EAR) und CE-Kennzeichnung',1,['handwerk']],
+  ['batt','Batterien/Akkus: Registrierung nach BattDG',1,['handwerk']],
+  ['digwid','Downloads: Zustimmung zum vorzeitigen Erlöschen des Widerrufsrechts im Checkout',1,['musik','digital']],
+  ['rechte','Rechte geklärt: Samples, GEMA-Status, ISRC/Labelcode, Vertriebsverträge',1,['musik']]]],
+ ['Shop-Technik',[
+  ['domain','Eigene Domain mit SSL, E-Mail-Adressen auf der Domain'],
+  ['mobile','Mobil-Ansicht auf iPhone und Android geprüft (Großteil des Traffics)'],
+  ['speed','Ladezeit: LCP unter 2,5 s, Bilder komprimiert (WebP)'],
+  ['search','Suchfunktion und Filter funktionieren'],
+  ['test','Testbestellung mit jeder Zahlungsart inkl. Storno und Retoure'],
+  ['mails','Bestell-, Versand- und Rechnungsmails im eigenen Look'],
+  ['backup','Backup und Admin-Zugänge mit Zwei-Faktor-Anmeldung']]],
+ ['Zahlung & Versand',[
+  ['pp','PayPal'],['wallet','Kreditkarte, Apple Pay, Google Pay'],['bnpl','Kauf auf Rechnung / Klarna'],
+  ['ship','Versandprofile und Zonen eingerichtet, Lieferzeit angegeben'],
+  ['free','Versandkostenfrei-Grenze festgelegt'],['ret','Retourenprozess mit Etikett und Erstattungsablauf']]],
+ ['Inhalte & Produkte',[
+  ['foto','Mindestens 4 Produktfotos je Artikel, einheitlicher Look'],
+  ['text','Eigene Produkttexte (kein Hersteller-Copy-Paste), Nutzen zuerst'],
+  ['size','Größentabelle mit Maßen und Passform-Hinweis',0,['streetwear']],
+  ['audio','Hörproben und Tracklisten bei jedem Release',0,['musik']],
+  ['data','Datenblätter, Anwendungsvideos, Lieferumfang',0,['handwerk']],
+  ['about','Über-uns-Seite mit Gesicht und Geschichte'],['faq','FAQ, Versand- und Kontaktseite']]],
+ ['Marketing & Tracking',[
+  ['ga','Analyse (Shop-Analytics / GA4) nur mit Einwilligung'],['gsc','Google Search Console + Sitemap eingereicht'],
+  ['gmc','Google Merchant Center (kostenlose Produkt-Listings)'],['meta','Meta-Pixel / Conversions-API mit Einwilligung'],
+  ['news','Newsletter mit Double-Opt-In und Willkommensrabatt'],['abandon','Warenkorbabbruch-Mails aktiv'],
+  ['social','Social-Profile verknüpft, Shop-Tab bei Instagram/TikTok']]],
+ ['Nach dem Launch',[
+  ['monthly','Kennzahlen monatlich hier eintragen'],['reviews','Bewertungen aktiv einsammeln'],
+  ['ab','Eine Verbesserung pro Monat testen (Startseite, Produktseite, Checkout)'],['restock','Bestseller-Nachschub planen']]]
+];
+const checksFor=p=>CHECKS.map(([g,items])=>[g,items.filter(i=>!i[3]||i[3].includes(p.preset))]);
+
+/* ---------- Zustand ---------- */
+const sample=()=>{
+ const p=newProject('ESW Streetwear','Eigenes Label','streetwear','Shopify');
+ p.url='esw-streetwear.de';p.goalRev=12000;p.sample=true;
+ const c=n=>p.cats.find(x=>x.name===n).id;
+ p.products=[['Logo Hoodie Black','Hoodies & Sweater',69,24,42],['Logo Hoodie Bone','Hoodies & Sweater',69,24,0],['Heavy Tee „Forge“','T-Shirts',35,9.5,120],['Oversize Tee Grey','T-Shirts',32,8.8,64],['Coach Jacket','Jacken',119,46,15],['Cargo Pants','Hosen',89,38,22],['Dad Cap','Caps & Mützen',29,7,80],['Beanie Rib','Caps & Mützen',25,6.5,55],['Socken 3er-Pack','Accessoires',15,8.5,140],['Drop 01 Longsleeve','Neu & Drops',45,13,30]]
+  .map(([name,cat,price,cost,stock])=>({id:uid(),name,cat:c(cat),price,cost,stock,status:'aktiv'}));
+ const rows=[['2026-06',3900,310,120,58,3480,420,14],['2026-07',4350,352,138,66,4010,480,17],['2026-08',4120,330,126,61,3820,450,16],['2026-09',5200,430,168,79,4990,620,21],['2026-10',6100,515,205,92,5810,760,27],['2026-11',7400,640,248,104,6430,1050,33]];
+ p.months=rows.map(([m,visitors,carts,checkouts,orders,revenue,ads,returns],i)=>({m,visitors,carts,checkouts,orders,revenue,ads,returns,
+  sOrg:Math.round(visitors*.22),sSoc:Math.round(visitors*(.38+i*.01)),sPaid:Math.round(visitors*.2),sDir:Math.round(visitors*.15),sMail:Math.round(visitors*.05)}));
+ ['impressum','agb','widerruf','dse','cookie','preis','button','domain','mobile','pp','wallet','ship','foto','ga','textil'].forEach(k=>p.checks[k]=true);
+ return p;
+};
+function newProject(name,client,preset,platform){
+ return {id:uid(),name,client,preset,platform,url:'',goalRev:0,notes:'',cats:PRESETS[preset].cats.map(n=>({id:uid(),name:n})),products:[],months:[],checks:{}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.projects)||!S.projects.length){const p=sample();S={projects:[p],active:p.id}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.projects.find(p=>p.id===S.active)||S.projects[0];
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)};
+
+/* ---------- Berechnungen ---------- */
+const kpi=r=>r?{...r,cr:r.orders/r.visitors,aov:r.revenue/r.orders,rpv:r.revenue/r.visitors,cartRate:r.carts/r.visitors,
+ cartAb:1-r.orders/r.carts,coAb:1-r.orders/r.checkouts,mer:r.ads?r.revenue/r.ads:NaN,cac:r.ads/r.orders,retRate:r.returns/r.orders}:null;
+const sorted=p=>[...p.months].sort((a,b)=>a.m.localeCompare(b.m));
+const delta=(a,b)=>b&&isFinite(a)&&isFinite(b)&&b!==0?(a-b)/Math.abs(b):NaN;
+const margin=x=>x.price>0?(x.price/1.19-x.cost)/(x.price/1.19):NaN;
+
+function analyse(p){
+ const ms=sorted(p).map(kpi),L=ms.at(-1),V=ms.at(-2),b=PRESETS[p.preset].bench,out=[];
+ const add=(prio,area,title,why,acts,impact)=>out.push({prio,area,title,why,acts,impact:isFinite(impact)&&impact>0?impact:0});
+ const legal=checksFor(p)[0][1].filter(i=>!p.checks[i[0]]);
+ if(legal.length)add(1,'Recht','Rechtliche Pflichten offen: '+legal.length+' Punkte','Fehlende Pflichtangaben sind der häufigste Abmahngrund im deutschen Onlinehandel.',legal.slice(0,5).map(i=>i[1]),0);
+ if(L){
+  if(L.cr<b.cr*.85)add(1,'Conversion','Conversion-Rate '+pct(L.cr,2)+' liegt unter dem Richtwert von '+pct(b.cr,1),'Von '+nf(L.visitors)+' Besuchern kaufen nur '+nf(L.orders)+'.',['Express-Zahlarten (PayPal, Apple Pay, Klarna) oben im Warenkorb','Vertrauen: Bewertungen, Versand- und Retourenhinweis direkt am Kaufbutton','Produktseiten mobil prüfen: Bilder, Preis und Button ohne Scrollen sichtbar','Ladezeit senken (Bilder, Apps/Plugins ausmisten)'],L.visitors*(b.cr-L.cr)*L.aov);
+  else add(3,'Conversion','Conversion-Rate '+pct(L.cr,2)+' ist solide','Liegt auf oder über dem Branchen-Richtwert von '+pct(b.cr,1)+'.',['Jetzt lohnt mehr Traffic: Reichweite ausbauen statt am Shop zu feilen'],0);
+  if(L.cartAb>.7)add(L.cartAb>.8?1:2,'Warenkorb','Warenkorbabbruch bei '+pct(L.cartAb,0),nf(L.carts-L.orders)+' Warenkörbe ohne Bestellung im '+mLabel(L.m)+'.',['Abbruch-Mailserie (1 h, 24 h, 72 h) einrichten','Versandkosten und Lieferzeit schon auf der Produktseite zeigen','Gastbestellung ohne Kundenkonto erlauben'],(L.carts-L.orders)*.08*L.aov);
+  if(L.coAb>.45)add(2,'Checkout',(L.coAb>=.5?'Mehr als jeder zweite':'Fast jeder zweite')+' Checkout wird abgebrochen ('+pct(L.coAb,0)+')','Wer im Checkout ist, will kaufen; hier geht Umsatz direkt verloren.',['Pflichtfelder auf das Nötigste kürzen','Fehlende Zahlart ergänzen (Rechnung/Klarna wird in DE stark genutzt)','Überraschungskosten vermeiden: Gesamtpreis früh zeigen'],L.checkouts*(L.coAb-.4)*L.aov);
+  if(L.aov<b.aov*.92)add(2,'Bestellwert','Ø Bestellwert '+eur(L.aov)+' unter Richtwert '+eur(b.aov),'Mehr Umsatz pro Bestellung ist oft billiger als neue Besucher.',['Versandkostenfrei ab '+eur(Math.ceil(L.aov*1.25/5)*5)+' setzen','Bundles und „passt dazu“ auf Produkt- und Warenkorbseite','Mengenrabatt oder Gratis-Beigabe ab Schwelle'],L.orders*(b.aov-L.aov)*.5);
+  if(L.retRate>b.ret*1.15)add(2,'Retouren','Retourenquote '+pct(L.retRate,0)+' über Richtwert '+pct(b.ret,0),'Jede Retoure kostet Versand, Prüfung und oft Marge.',['Größen- und Passform-Angaben ausbauen','Echte Detailfotos und Material-/Maßangaben','Retourengründe auswerten und Top-3 Artikel überarbeiten'],L.returns*L.aov*.15);
+  if(L.ads>0&&L.mer<3)add(1,'Werbung','Werbung bringt nur '+nf(L.mer,1)+' € Umsatz je 1 € Budget','Unter etwa 3 € Umsatz je Werbe-Euro bleibt nach Ware und Versand meist kein Gewinn.',['Kampagnen nach Produkt und Zielgruppe aufteilen, Verlierer abschalten','Retargeting auf Warenkorbabbrecher statt breiter Kaltakquise','Kosten pro Bestellung ('+eur(L.cac)+') gegen Marge prüfen'],0);
+  else if(L.ads>0&&L.mer>=6)add(2,'Werbung','Werbung läuft stark: '+nf(L.mer,1)+' € je Werbe-Euro','Hier lohnt mehr Budget, solange die Quote hält.',['Budget schrittweise um 20 % je Woche erhöhen und Quote beobachten'],L.ads*.2*L.mer*.6);
+  const src=[['sOrg','Suchmaschine'],['sSoc','Social Media'],['sPaid','Werbung'],['sDir','Direkt'],['sMail','E-Mail']],tot=src.reduce((s,[k])=>s+(+L[k]||0),0);
+  if(tot>0){
+   if((L.sMail||0)/tot<.08)add(2,'Kundenbindung','E-Mail bringt nur '+pct((L.sMail||0)/tot,0)+' der Besucher','Eigene Liste = Umsatz ohne Werbekosten, unabhängig von Algorithmen.',['Newsletter-Anmeldung mit Willkommensrabatt (Pop-up nach 20 s oder Exit)','Monatlicher Newsletter + automatische Serien (Willkommen, Nachkauf, Rückgewinnung)'],L.visitors*.05*L.cr*L.aov);
+   if((L.sOrg||0)/tot<.2)add(3,'Sichtbarkeit','Suchmaschinen bringen nur '+pct((L.sOrg||0)/tot,0)+' der Besucher','Organische Besucher kosten nichts und kommen dauerhaft.',['Kategorie-Texte mit Suchbegriffen der Kunden','Google Merchant Center für kostenlose Produkt-Listings','Ratgeber-Inhalte (z. B. „Hoodie Größe richtig wählen“)'],0);
+  }
+  if(V&&delta(L.visitors,V.visitors)<-.1)add(1,'Reichweite','Besucher gegenüber Vormonat '+pct(delta(L.visitors,V.visitors),0),'Weniger Besucher bedeutet bei gleicher Conversion direkt weniger Umsatz.',['Quellen vergleichen: welcher Kanal ist eingebrochen?','Content-Plan für Social Media wieder aufnehmen'],(V.visitors-L.visitors)*L.cr*L.aov);
+  if(p.goalRev>0&&L.revenue<p.goalRev)add(2,'Ziel','Umsatzziel zu '+pct(L.revenue/p.goalRev,0)+' erreicht','Es fehlen '+eur(p.goalRev-L.revenue)+' im Monat. Das entspricht '+nf(Math.ceil((p.goalRev-L.revenue)/L.aov))+' Bestellungen zum heutigen Bestellwert.',['Bei gleicher Conversion bräuchte der Shop rund '+nf(Math.ceil((p.goalRev/L.aov)/L.cr))+' Besucher im Monat'],0);
+ }else add(1,'Daten','Noch keine Kennzahlen erfasst','Ohne Zahlen keine Analyse.',['Unter „Kennzahlen“ den letzten Monat eintragen oder per CSV einfügen'],0);
+ const act=p.products.filter(x=>x.status==='aktiv');
+ const lowM=act.filter(x=>margin(x)<.35),oos=act.filter(x=>+x.stock<=0);
+ if(oos.length)add(1,'Sortiment',oos.length+(oos.length>1?' aktive Artikel sind':' aktiver Artikel ist')+' ausverkauft','Ausverkaufte Artikel verbrennen Traffic.',oos.slice(0,5).map(x=>x.name+': nachbestellen oder „Benachrichtigen“-Button'),0);
+ if(lowM.length)add(2,'Marge',lowM.length+' Artikel mit weniger als 35 % Marge','Nach Versand, Zahlgebühr und Werbung bleibt hier kaum etwas.',lowM.slice(0,5).map(x=>x.name+': Marge '+pct(margin(x),0)+' – Preis oder Einkauf prüfen'),0);
+ const empty=p.cats.filter(c=>!p.products.some(x=>x.cat===c.id));
+ if(empty.length&&p.products.length)add(3,'Sortiment',empty.length+(empty.length>1?' Kategorien':' Kategorie')+' ohne Produkte','Leere Kategorien wirken unfertig.',[empty.map(c=>c.name).join(', ')+': befüllen oder ausblenden'],0);
+ return out.sort((a,b)=>a.prio-b.prio||b.impact-a.impact);
+}
+
+/* ---------- Ansichten ---------- */
+const V={};
+const kTile=(label,val,d,inv)=>`<div class="kpi"><span>${label}</span><b>${val}</b><span class="${isFinite(d)?((d>0)!==!!inv?'up':'dn'):''}">${isFinite(d)?(d>0?'▲ ':'▼ ')+pct(Math.abs(d),0)+' zum Vormonat':'&nbsp;'}</span></div>`;
+const sugHTML=s=>`<div class="sug p${s.prio}"><div class="meta">${['','Hohe','Mittlere','Niedrige'][s.prio]} Priorität · ${esc(s.area)}${s.impact?` · Potenzial <span class="imp">≈ ${eur(s.impact)} / Monat</span>`:''}</div><h3>${esc(s.title)}</h3><p class="mut">${esc(s.why)}</p><ul>${s.acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`;
+const funnel=L=>{const st=[['Besucher',L.visitors],['Warenkorb',L.carts],['Checkout',L.checkouts],['Bestellung',L.orders]];
+ return `<div class="bars">${st.map(([n,v])=>`<div class="b"><span>${n}</span><div class="t"><i style="width:${Math.max(1.5,v/L.visitors*100)}%"></i></div><span class="v">${nf(v)} · ${pct(v/L.visitors,1)}</span></div>`).join('')}</div>`};
+const chartBox=id=>`<div class="legend"><span><i style="background:var(--acc)"></i>Umsatz</span><span><i style="background:var(--ink)"></i>Besucher</span></div><div class="fig" id="${id}"><svg></svg></div>`;
+const progress=p=>{const all=checksFor(p).flatMap(g=>g[1]);const d=all.filter(i=>p.checks[i[0]]).length;return [d,all.length]};
+
+V.uebersicht=p=>{
+ const ms=sorted(p).map(kpi),L=ms.at(-1),Pv=ms.at(-2),sg=analyse(p),[cd,ct]=progress(p),top=sg[0];
+ return `<section class="hero"><p class="mut">${esc(p.client||'Projekt')} · ${esc(PRESETS[p.preset].label)} · ${esc(p.platform)}${L?' · Stand '+mLabel(L.m):''}${p.sample?' · Beispieldaten':''}</p>
+ <h1>${esc(top?top.title:'Alles im grünen Bereich')}</h1><p>${top?esc(top.why):''} ${top&&top.impact?'Geschätztes Potenzial: <b>'+eur(top.impact)+' pro Monat</b>.':''}</p></section>
+ ${L?`<div class="kpis">${kTile('Umsatz',eur(L.revenue),delta(L.revenue,Pv?.revenue))}${kTile('Besucher',nf(L.visitors),delta(L.visitors,Pv?.visitors))}${kTile('Bestellungen',nf(L.orders),delta(L.orders,Pv?.orders))}${kTile('Conversion-Rate',pct(L.cr,2),delta(L.cr,Pv?.cr))}${kTile('Ø Bestellwert',eur(L.aov),delta(L.aov,Pv?.aov))}${kTile('Umsatz je Werbe-€',L.ads?nf(L.mer,1)+' €':'–',delta(L.mer,Pv?.mer))}</div>
+ <div class="grid g2"><div class="card"><h2>Umsatz und Besucher</h2>${chartBox('c1')}</div>
+ <div class="card"><h2>Kauf-Trichter ${mLabel(L.m)}</h2>${funnel(L)}<p class="mut" style="margin-top:12px">Warenkorbabbruch ${pct(L.cartAb,0)} · Checkout-Abbruch ${pct(L.coAb,0)} · Retouren ${pct(L.retRate,0)}</p>
+ ${p.goalRev?`<h3 style="margin-top:18px">Umsatzziel ${eur(p.goalRev)}</h3><div class="prog"><i style="width:${Math.min(100,L.revenue/p.goalRev*100)}%"></i></div><span class="mut">${pct(L.revenue/p.goalRev,0)} erreicht</span>`:''}</div></div>`
+ :`<div class="empty">Noch keine Kennzahlen. <a href="#kennzahlen">Ersten Monat eintragen</a></div>`}
+ <div class="grid g2" style="margin-top:18px"><div class="card"><h2>Die nächsten Schritte</h2>${sg.slice(0,3).map(sugHTML).join('')}<a href="#analyse">Alle ${sg.length} Maßnahmen ansehen</a></div>
+ <div class="card"><h2>Shop-Status</h2><p>Launch-Check: <b>${cd} von ${ct}</b> Punkten erledigt</p><div class="prog"><i style="width:${cd/ct*100}%"></i></div>
+ <p class="mut" style="margin-top:14px">${p.cats.length} Kategorien · ${p.products.length} Produkte · ${p.months.length} Monate erfasst</p>
+ <h3 style="margin-top:16px">Branchen-Tipps</h3><ul>${PRESETS[p.preset].tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+};
+
+V.struktur=p=>{
+ const cat=id=>p.cats.find(c=>c.id===id)?.name||'–',act=p.products.filter(x=>x.status==='aktiv');
+ const stockVal=p.products.reduce((s,x)=>s+x.cost*Math.max(0,x.stock),0),avgM=act.length?act.reduce((s,x)=>s+(margin(x)||0),0)/act.length:NaN;
+ return `<section class="hero"><h1>Shop-Aufbau: ${esc(p.name)}</h1><p>Projektdaten, Kategorien und Sortiment. Die Marge wird netto gerechnet (Preis inkl. 19 % MwSt. minus Einkauf).</p></section>
+ <div class="card"><h2>Projektdaten</h2><div class="form">
+  <label>Projekt / Shopname<input data-f="name" value="${esc(p.name)}"></label>
+  <label>Kunde<input data-f="client" value="${esc(p.client)}"></label>
+  <label>Branche / Vorlage<select data-f="preset">${Object.entries(PRESETS).map(([k,v])=>`<option value="${k}"${k===p.preset?' selected':''}>${esc(v.label)}</option>`).join('')}</select></label>
+  <label>Plattform<select data-f="platform">${PLATFORMS.map(x=>`<option${x===p.platform?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label>Domain<input data-f="url" value="${esc(p.url)}" placeholder="mein-shop.de"></label>
+  <label>Umsatzziel / Monat (€)<input data-f="goalRev" inputmode="decimal" value="${p.goalRev||''}"></label>
+ </div><label style="margin-top:12px">Notizen (Zielgruppe, Absprachen, Zugänge-Hinweise ohne Passwörter)<textarea data-f="notes" style="font-family:inherit;font-size:16px;min-height:80px">${esc(p.notes)}</textarea></label></div>
+ <div class="kpis">${kTile('Aktive Produkte',nf(act.length))}${kTile('Ø Marge (netto)',pct(avgM,0))}${kTile('Lagerwert (EK)',eur(stockVal))}${kTile('Ausverkauft',nf(act.filter(x=>x.stock<=0).length),NaN)}</div>
+ <div class="grid g2"><div class="card"><h2>Kategorien</h2>
+  <table><tbody>${p.cats.map(c=>`<tr><td><input data-cat="${c.id}" value="${esc(c.name)}" aria-label="Kategoriename"></td><td class="n">${p.products.filter(x=>x.cat===c.id).length} Art.</td><td class="n"><button class="x ghost" data-delcat="${c.id}" aria-label="Kategorie löschen">✕</button></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:12px"><button id="addCat">+ Kategorie</button><button class="ghost" id="presetCat">Vorlagen-Kategorien ergänzen</button></div></div>
+ <div class="card"><h2>Preis-Rechner</h2><p class="mut">Welcher Verkaufspreis ergibt die Wunschmarge?</p><div class="form">
+  <label>Einkauf / Herstellung netto (€)<input id="pcCost" inputmode="decimal" value="12"></label>
+  <label>Wunschmarge (%)<input id="pcM" inputmode="decimal" value="60"></label></div>
+  <p style="margin-top:14px;font-size:18px">Verkaufspreis inkl. MwSt.: <b id="pcOut"></b></p><p class="mut" id="pcHint"></p></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2>Produkte</h2><button class="pri" id="addProd">+ Produkt</button></div>
+ ${p.products.length?`<div><table class="stack"><thead><tr><th>Produkt</th><th>Kategorie</th><th class="n">Preis €</th><th class="n">EK €</th><th class="n">Bestand</th><th>Status</th><th class="n">Marge</th><th></th></tr></thead><tbody>
+ ${p.products.map(x=>{const m=margin(x);return `<tr data-pid="${x.id}"><td><input data-pf="name" value="${esc(x.name)}" aria-label="Produktname"></td>
+ <td><select data-pf="cat" aria-label="Kategorie">${p.cats.map(c=>`<option value="${c.id}"${c.id===x.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select></td>
+ <td><input data-pf="price" inputmode="decimal" value="${nf(x.price,2)}" style="text-align:right" aria-label="Preis"></td>
+ <td><input data-pf="cost" inputmode="decimal" value="${nf(x.cost,2)}" style="text-align:right" aria-label="Einkauf"></td>
+ <td><input data-pf="stock" inputmode="numeric" value="${x.stock}" style="text-align:right" aria-label="Bestand"></td>
+ <td><select data-pf="status" aria-label="Status">${['aktiv','Entwurf','archiviert'].map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></td>
+ <td class="n"><span class="pill ${m<.35?'bad':m>=.55?'good':''}">${pct(m,0)}</span></td><td class="n"><button class="x ghost" data-delprod="${x.id}" aria-label="Produkt löschen">✕</button></td></tr>`}).join('')}</tbody></table></div>`
+ :`<div class="empty">Noch keine Produkte. Lege das erste an.</div>`}</div>
+ <div class="card noprint"><h2>Projekt</h2><div class="row"><button id="dupProj">Als Vorlage duplizieren (ohne Zahlen)</button><button id="delProj" class="ghost">Projekt löschen</button></div></div>`;
+};
+
+V.kennzahlen=p=>{
+ const ms=sorted(p).map(kpi);
+ const F=[['visitors','Besucher'],['carts','Warenkörbe'],['checkouts','Checkouts begonnen'],['orders','Bestellungen'],['revenue','Umsatz brutto (€)'],['ads','Werbeausgaben (€)'],['returns','Retouren (Anzahl)'],['sOrg','davon Besucher Suche'],['sSoc','… Social Media'],['sPaid','… Werbung'],['sDir','… Direkt'],['sMail','… E-Mail']];
+ return `<section class="hero"><h1>Kennzahlen erfassen</h1><p>Einmal im Monat die Werte aus Shopify, WooCommerce, Etsy oder Bandcamp übertragen. Gibt es den Monat schon, wird er überschrieben.</p></section>
+ <div class="card"><form id="mForm"><div class="form"><label>Monat<input type="month" name="m" value="${today()}" required></label>
+ ${F.map(([k,l])=>`<label>${l}<input name="${k}" inputmode="decimal"></label>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="pri" type="submit">Monat speichern</button><span class="mut">Pflicht: Besucher, Bestellungen, Umsatz. Fehlende Werte zählen als 0.</span></div></form></div>
+ ${ms.length?`<div class="card"><h2>Verlauf</h2><div class="scroll"><table><thead><tr><th>Monat</th><th class="n">Besucher</th><th class="n">Bestell.</th><th class="n">Umsatz</th><th class="n">Conv.</th><th class="n">Ø Bestellw.</th><th class="n">Abbruch WK</th><th class="n">Retouren</th><th class="n">€ je Werbe-€</th><th></th></tr></thead><tbody>
+ ${[...ms].reverse().map(r=>`<tr><td>${mLabel(r.m)}</td><td class="n">${nf(r.visitors)}</td><td class="n">${nf(r.orders)}</td><td class="n">${eur(r.revenue)}</td><td class="n">${pct(r.cr,2)}</td><td class="n">${eur(r.aov)}</td><td class="n">${pct(r.cartAb,0)}</td><td class="n">${pct(r.retRate,0)}</td><td class="n">${r.ads?nf(r.mer,1):'–'}</td><td class="n" style="white-space:nowrap"><button class="x" data-editm="${r.m}">Bearbeiten</button> <button class="x ghost" data-delm="${r.m}" aria-label="Monat löschen">✕</button></td></tr>`).join('')}</tbody></table></div></div>`:''}
+ <div class="card"><h2>Mehrere Monate per CSV einfügen</h2><p class="mut">Eine Zeile je Monat, getrennt mit Semikolon oder Komma. Kopfzeile optional:<br><code>monat;besucher;warenkoerbe;checkouts;bestellungen;umsatz;werbung;retouren</code></p>
+ <textarea id="csv" placeholder="2026-11;7400;640;248;104;6430;1050;33"></textarea><div class="row" style="margin-top:10px"><button id="csvGo">Einfügen</button></div></div>`;
+};
+
+V.analyse=p=>{
+ const sg=analyse(p),L=kpi(sorted(p).at(-1)),b=PRESETS[p.preset].bench,sum=sg.reduce((s,x)=>s+x.impact,0);
+ const src=L?[['Suche','sOrg'],['Social Media','sSoc'],['Werbung','sPaid'],['Direkt','sDir'],['E-Mail','sMail']].map(([n,k])=>[n,+L[k]||0]):[];const tot=src.reduce((s,x)=>s+x[1],0);
+ const cmp=L?[['Conversion-Rate',pct(L.cr,2),pct(b.cr,1),L.cr>=b.cr],['Ø Bestellwert',eur(L.aov),eur(b.aov),L.aov>=b.aov],['Warenkorb-Quote',pct(L.cartRate,1),pct(b.cart,0),L.cartRate>=b.cart],['Retourenquote',pct(L.retRate,0),pct(b.ret,0),L.retRate<=b.ret]]:[];
+ return `<section class="hero"><h1>${sg.length} Maßnahmen, ${sum?'zusammen rund '+eur(sum)+' Potenzial im Monat':'nach Priorität sortiert'}</h1><p>Abgeleitet aus dem letzten erfassten Monat, dem Sortiment und dem Launch-Check. Die Potenziale sind grobe Schätzungen und zeigen, wo sich Arbeit zuerst lohnt.</p></section>
+ <div class="grid g2"><div>${sg.map(sugHTML).join('')}</div><div>
+ ${L?`<div class="card"><h2>Vergleich mit Richtwerten</h2><p class="mut">Branche: ${esc(PRESETS[p.preset].label)}. Richtwerte sind Orientierung, kein Maßstab für jeden Shop.</p><table class="stack"><thead><tr><th>Kennzahl</th><th class="n">Shop</th><th class="n">Richtwert</th><th></th></tr></thead><tbody>${cmp.map(([n,a,c,ok])=>`<tr><td>${n}</td><td class="n">${a}</td><td class="n">${c}</td><td class="n"><span class="pill ${ok?'good':'bad'}">${ok?'gut':'ausbaufähig'}</span></td></tr>`).join('')}</tbody></table></div>
+ ${tot?`<div class="card"><h2>Woher die Besucher kommen</h2><div class="bars">${src.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="b"><span>${n}</span><div class="t"><i style="width:${v/tot*100}%"></i></div><span class="v">${pct(v/tot,0)}</span></div>`).join('')}</div></div>`:''}
+ <div class="card"><h2>Was-wäre-wenn</h2><p class="mut">Umsatz im Monat, wenn sich eine Stellschraube bewegt.</p><div class="form">
+  <label>Besucher<input id="wV" inputmode="numeric" value="${L.visitors}"></label><label>Conversion %<input id="wC" inputmode="decimal" value="${nf(L.cr*100,2)}"></label><label>Ø Bestellwert €<input id="wA" inputmode="decimal" value="${nf(L.aov,2)}"></label></div>
+  <p style="font-size:18px;margin-top:14px">Umsatz: <b id="wOut"></b> <span id="wD" class="mut"></span></p></div>`:''}
+ </div></div>`;
+};
+
+V.launch=p=>{const [d,t]=progress(p);
+ return `<section class="hero"><h1>Launch-Check: ${d} von ${t} erledigt</h1><p>Angepasst an die Branche „${esc(PRESETS[p.preset].label)}“. Rot markierte Punkte sind gesetzliche Pflichten. Stand Dezember 2026, ersetzt keine Rechtsberatung; für Kundenshops einen Rechtstexte-Dienst (z. B. IT-Recht Kanzlei, Händlerbund) einplanen.</p><div class="prog" style="max-width:520px"><i style="width:${d/t*100}%"></i></div></section>
+ <div class="grid g2">${checksFor(p).map(([g,items])=>`<div class="card"><h2>${esc(g)}</h2>${items.map(([k,txt,legal])=>`<label class="chk"><input type="checkbox" data-ck="${k}"${p.checks[k]?' checked':''}><span>${esc(txt)}${legal?'<em>Pflicht</em>':''}</span></label>`).join('')}</div>`).join('')}</div>`;
+};
+
+V.bericht=p=>{
+ const ms=sorted(p).map(kpi),L=ms.at(-1),F=ms[0],sg=analyse(p).slice(0,5),[d,t]=progress(p);
+ const d0=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+ return `<div class="row noprint" style="margin-bottom:16px"><button class="pri" id="print">Drucken / als PDF sichern</button><button id="copyRep">Bericht als Text kopieren</button></div>
+ <div class="rep"><div class="cover"><p class="mut">Shop-Bericht · ${d0}</p><h1>${esc(p.name)}</h1><p class="mut">${esc(p.client)}${p.url?' · '+esc(p.url):''} · ${esc(p.platform)}</p>
+ ${L?`<p style="font-size:18px;margin-top:14px">Im ${mLabel(L.m)} hat der Shop <b>${eur(L.revenue)}</b> aus <b>${nf(L.orders)}</b> Bestellungen umgesetzt${ms.length>1?`, ${L.revenue>=F.revenue?'ein Plus':'ein Minus'} von ${pct(Math.abs(delta(L.revenue,F.revenue)),0)} seit ${mLabel(F.m)}`:''}.</p>`:''}</div>
+ ${L?`<div class="kpis">${kTile('Umsatz',eur(L.revenue),delta(L.revenue,ms.at(-2)?.revenue))}${kTile('Besucher',nf(L.visitors),delta(L.visitors,ms.at(-2)?.visitors))}${kTile('Conversion',pct(L.cr,2),delta(L.cr,ms.at(-2)?.cr))}${kTile('Ø Bestellwert',eur(L.aov),delta(L.aov,ms.at(-2)?.aov))}</div>
+ <div class="card"><h2>Entwicklung</h2>${chartBox('c2')}</div>`:''}
+ <div class="card"><h2>Empfohlene Maßnahmen</h2>${sg.map(sugHTML).join('')}</div>
+ <div class="card"><h2>Shop-Grundlagen</h2><p>${d} von ${t} Punkten des Launch-Checks erledigt.</p><div class="prog"><i style="width:${d/t*100}%"></i></div>
+ ${checksFor(p)[0][1].filter(i=>!p.checks[i[0]]).length?`<p class="mut" style="margin-top:10px">Offene Pflichtpunkte: ${esc(checksFor(p)[0][1].filter(i=>!p.checks[i[0]]).map(i=>i[1]).join(' · '))}</p>`:''}</div>
+ <p class="mut">Erstellt mit AKM Commerce Studio. Potenziale sind Schätzungen auf Basis der erfassten Zahlen.</p></div>`;
+};
+
+/* ---------- Grafik ---------- */
+function chart(id,p){
+ const box=document.getElementById(id);if(!box)return;const s=box.querySelector('svg'),ms=sorted(p).map(kpi);
+ const draw=()=>{const W=box.clientWidth,H=box.clientHeight,sm=W<420,pl=sm?8:58,pr=sm?8:58,pt=14,pb=30,iw=W-pl-pr,ih=H-pt-pb;
+  if(!ms.length||iw<=0){s.innerHTML='';return}
+  const mr=Math.max(...ms.map(r=>r.revenue))*1.15||1,mv=Math.max(...ms.map(r=>r.visitors))*1.15||1,bw=iw/ms.length;
+  const x=i=>pl+bw*i+bw/2,yr=v=>pt+ih-v/mr*ih,yv=v=>pt+ih-v/mv*ih;
+  let g='';for(let k=0;k<=4;k++){const y=pt+ih*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+   if(!sm)g+=`<text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf(mr*(1-k/4)/1000,1)}k €</text><text x="${W-pr+8}" y="${y+4}" font-size="12" fill="var(--mut)">${nf(mv*(1-k/4))}</text>`}
+  const step=Math.ceil(ms.length/(sm?4:8));
+  g+=ms.map((r,i)=>`<rect x="${x(i)-bw*.32}" y="${yr(r.revenue)}" width="${bw*.64}" height="${pt+ih-yr(r.revenue)}" rx="4" fill="var(--acc)"><title>${mLabel(r.m)}: ${eur(r.revenue)}</title></rect>`+(i%step===0?`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${sm?MON[+r.m.slice(5)-1]:mLabel(r.m)}</text>`:'')).join('');
+  g+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${ms.map((r,i)=>x(i)+','+yv(r.visitors)).join(' ')}"/>`+ms.map((r,i)=>`<circle cx="${x(i)}" cy="${yv(r.visitors)}" r="4" fill="var(--bg2)" stroke="var(--ink)" stroke-width="2"><title>${mLabel(r.m)}: ${nf(r.visitors)} Besucher</title></circle>`).join('');
+  s.innerHTML=g};
+ const ro=new ResizeObserver(draw);ro.observe(box);
+}
+
+/* ---------- Rendern & Ereignisse ---------- */
+const TABS=['uebersicht','struktur','kennzahlen','analyse','launch','bericht'];
+function render(){
+ const tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'uebersicht',p=P();S.active=p.id;
+ $('#proj').innerHTML=S.projects.map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${esc(x.name)}${x.client?' – '+esc(x.client):''}</option>`).join('');
+ document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));
+ $('#view').innerHTML=V[tab](p);chart('c1',p);chart('c2',p);
+ if(tab==='struktur')calcPrice();if(tab==='analyse')whatIf();
+}
+const commit=(t)=>{save();render();if(t)toast(t)};
+function calcPrice(){const c=num($('#pcCost').value),m=num($('#pcM').value)/100;if(m>=1){$('#pcOut').textContent='–';return}
+ const net=c/(1-m),gross=net*1.19,nice=Math.ceil(gross)-.1;$('#pcOut').textContent=eur(gross);$('#pcHint').textContent='Psychologischer Preis: '+eur(nice)+' (Marge dann '+pct(margin({price:nice,cost:c}),0)+'). Versand, Zahlgebühr (~2–3 %) und Werbung kommen noch davon ab.'}
+function whatIf(){const L=kpi(sorted(P()).at(-1));if(!L)return;const f=k=>num($(k).value),g=k=>num($(k).defaultValue),r=f('#wV')*f('#wC')/100*f('#wA'),base=g('#wV')*g('#wC')/100*g('#wA');
+ $('#wOut').textContent=eur(r);const d=r-base;$('#wD').textContent=Math.abs(d)<1?'(wie heute)':'('+(d>0?'+':'')+eur(d)+' zu heute)'}
+
+const view=$('#view');
+view.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='pcCost'||t.id==='pcM')calcPrice();if(['wV','wC','wA'].includes(t.id))whatIf();});
+view.addEventListener('change',e=>{const t=e.target,p=P();
+ if(t.dataset.f){p[t.dataset.f]=t.dataset.f==='goalRev'?num(t.value):t.value;
+  if(t.dataset.f==='preset')p.cats.length||PRESETS[t.value].cats.forEach(n=>p.cats.push({id:uid(),name:n}));commit('Gespeichert')}
+ else if(t.dataset.cat){p.cats.find(c=>c.id===t.dataset.cat).name=t.value.trim()||'Ohne Namen';commit()}
+ else if(t.dataset.pf){const x=p.products.find(x=>x.id===t.closest('tr').dataset.pid),f=t.dataset.pf;x[f]=['price','cost','stock'].includes(f)?num(t.value):t.value;commit()}
+ else if(t.dataset.ck){p.checks[t.dataset.ck]=t.checked;save();const h=view.querySelector('.hero h1'),[d,n]=progress(p);h.textContent='Launch-Check: '+d+' von '+n+' erledigt';view.querySelector('.hero .prog i').style.width=d/n*100+'%'}
+});
+view.addEventListener('submit',e=>{e.preventDefault();const p=P(),fd=new FormData(e.target),r={m:fd.get('m')};
+ ['visitors','carts','checkouts','orders','revenue','ads','returns','sOrg','sSoc','sPaid','sDir','sMail'].forEach(k=>r[k]=num(fd.get(k)));
+ if(!r.m||!r.visitors||!r.orders||!r.revenue){toast('Bitte Monat, Besucher, Bestellungen und Umsatz eintragen');return}
+ r.carts||=r.orders;r.checkouts||=r.orders;p.months=p.months.filter(x=>x.m!==r.m).concat(r);p.sample=false;commit(mLabel(r.m)+' gespeichert')});
+let armed=null;
+view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const p=P(),D=t.dataset;
+ if(t.id==='addCat'){p.cats.push({id:uid(),name:'Neue Kategorie'});commit()}
+ else if(t.id==='presetCat'){PRESETS[p.preset].cats.forEach(n=>p.cats.some(c=>c.name===n)||p.cats.push({id:uid(),name:n}));commit('Vorlage ergänzt')}
+ else if(D.delcat){if(p.products.some(x=>x.cat===D.delcat)){toast('Kategorie enthält noch Produkte');return}p.cats=p.cats.filter(c=>c.id!==D.delcat);commit()}
+ else if(t.id==='addProd'){if(!p.cats.length)p.cats.push({id:uid(),name:'Allgemein'});p.products.push({id:uid(),name:'Neues Produkt',cat:p.cats[0].id,price:0,cost:0,stock:0,status:'Entwurf'});commit()}
+ else if(D.delprod){p.products=p.products.filter(x=>x.id!==D.delprod);commit('Produkt entfernt')}
+ else if(D.delm){if(armed!==t){armed=t;t.textContent='Löschen?';return}p.months=p.months.filter(x=>x.m!==D.delm);commit('Monat gelöscht')}
+ else if(D.editm){const r=p.months.find(x=>x.m===D.editm),f=$('#mForm');Object.keys(r).forEach(k=>{if(f.elements[k])f.elements[k].value=r[k]});f.scrollIntoView({behavior:'smooth'})}
+ else if(t.id==='csvGo'){let n=0;$('#csv').value.split(/\r?\n/).forEach(l=>{const c=l.split(/[;\t]|,(?=\s*\d)/).map(s=>s.trim());if(!/^\d{4}-\d{2}$/.test(c[0]))return;
+   const r={m:c[0],visitors:num(c[1]),carts:num(c[2]),checkouts:num(c[3]),orders:num(c[4]),revenue:num(c[5]),ads:num(c[6]),returns:num(c[7])};if(!r.visitors||!r.orders)return;
+   r.carts||=r.orders;r.checkouts||=r.orders;p.months=p.months.filter(x=>x.m!==r.m).concat(r);n++});p.sample=false;commit(n+' Monat(e) übernommen')}
+ else if(t.id==='dupProj'){const c=JSON.parse(JSON.stringify(p));c.id=uid();c.name=p.name+' (Kopie)';c.months=[];c.checks={};c.sample=false;S.projects.push(c);S.active=c.id;commit('Duplikat angelegt')}
+ else if(t.id==='delProj'){if(armed!==t){armed=t;t.textContent='Wirklich löschen? Nochmals tippen';t.classList.add('pri');return}
+   S.projects=S.projects.filter(x=>x.id!==p.id);if(!S.projects.length){const s=sample();S.projects=[s]}S.active=S.projects[0].id;location.hash='uebersicht';commit('Projekt gelöscht')}
+ else if(t.id==='print'){try{window.print()}catch(err){toast('Drucken hier nicht möglich, bitte im Browser öffnen')}}
+ else if(t.id==='copyRep'){copy(reportText(p),'Bericht kopiert')}
+});
+function reportText(p){const L=kpi(sorted(p).at(-1)),sg=analyse(p).slice(0,5);
+ return [`Shop-Bericht ${p.name}${p.client?' ('+p.client+')':''}`,'',L?`${mLabel(L.m)}: Umsatz ${eur(L.revenue)}, ${nf(L.visitors)} Besucher, ${nf(L.orders)} Bestellungen, Conversion ${pct(L.cr,2)}, Ø Bestellwert ${eur(L.aov)}`:'Noch keine Kennzahlen.','','Empfohlene Maßnahmen:',...sg.map((s,i)=>`${i+1}. ${s.title}${s.impact?' (Potenzial ≈ '+eur(s.impact)+'/Monat)':''}\n   – ${s.acts.join('\n   – ')}`)].join('\n')}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('Kopieren nicht erlaubt, Text bitte markieren')}}
+
+/* ---------- Modale Dialoge ---------- */
+const M=$('#modal'),close=()=>M.innerHTML='';
+M.addEventListener('click',e=>{if(e.target.classList.contains('modal')||e.target.dataset.close!==undefined)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#bNew').onclick=()=>{M.innerHTML=`<div class="modal"><form class="card" id="npF"><h2>Neues Projekt</h2><div class="form">
+ <label>Shopname<input name="name" required placeholder="z. B. Comrade East Records"></label><label>Kunde<input name="client" placeholder="Eigenes Projekt oder Kundenname"></label>
+ <label>Branche / Vorlage<select name="preset">${Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
+ <label>Plattform<select name="platform">${PLATFORMS.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+ <p class="mut" style="margin-top:12px">Kategorien, Launch-Check und Richtwerte werden aus der Vorlage übernommen.</p>
+ <div class="row"><button class="pri" type="submit">Anlegen</button><button type="button" data-close>Abbrechen</button></div></form></div>`;
+ M.querySelector('input').focus();
+ $('#npF').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),p=newProject(f.get('name').trim(),f.get('client').trim(),f.get('preset'),f.get('platform'));S.projects.push(p);S.active=p.id;close();location.hash='struktur';commit('Projekt angelegt')}};
+$('#bIO').onclick=()=>{const json=JSON.stringify(S,null,1);M.innerHTML=`<div class="modal"><div class="card"><h2>Sichern und laden</h2>
+ <p class="mut">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, um sie auf einem anderen Gerät oder bei einem Kunden weiterzunutzen.</p>
+ <div class="row"><button class="pri" id="dl">Als Datei speichern</button><button id="cp">In Zwischenablage kopieren</button></div>
+ <h3 style="margin-top:20px">Laden</h3><label>Sicherungsdatei (.json)<input type="file" id="fi" accept=".json,application/json"></label>
+ <label style="margin-top:10px">oder Inhalt einfügen<textarea id="ta" placeholder='{"projects":[…]}'></textarea></label>
+ <div class="row" style="margin-top:10px"><button id="ld">Projekte hinzufügen</button><button type="button" data-close>Schließen</button></div></div></div>`;
+ $('#dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='akm-commerce-'+today()+'.json';a.click();toast('Download gestartet')}catch(e){toast('Download blockiert, bitte kopieren')}};
+ $('#cp').onclick=()=>copy(json,'Sicherung kopiert');
+ $('#fi').onchange=async e=>{const f=e.target.files[0];if(f)$('#ta').value=await f.text()};
+ $('#ld').onclick=()=>{try{const d=JSON.parse($('#ta').value),list=Array.isArray(d.projects)?d.projects:[d];let n=0;
+  list.forEach(p=>{if(!p||!p.name||!PRESETS[p.preset])return;['cats','products','months'].forEach(k=>Array.isArray(p[k])||(p[k]=[]));p.checks=p.checks&&typeof p.checks==='object'?p.checks:{};
+   if(S.projects.some(x=>x.id===p.id))p.id=uid();S.projects.push(p);n++});if(!n)throw 0;S.active=S.projects.at(-1).id;close();commit(n+' Projekt(e) geladen')}catch(e){toast('Datei nicht lesbar')}}};
+$('#proj').onchange=e=>{S.active=e.target.value;commit()};
+addEventListener('hashchange',()=>{armed=null;render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
