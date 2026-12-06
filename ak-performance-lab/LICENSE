@@ -1,0 +1,9 @@
+AK PERFORMANCE//LAB
+Copyright (c) 2026 AK. Alle Rechte vorbehalten.
+
+Diese Software und alle zugehörigen Dateien sind urheberrechtlich geschützt.
+Nutzung, Vervielfältigung, Veränderung und Weitergabe nur mit ausdrücklicher
+schriftlicher Erlaubnis des Rechteinhabers.
+
+Verwendete Fremdbibliothek: pyserial (BSD-3-Clause-Lizenz), wird nicht mitgeliefert,
+sondern beim ersten Start installiert bzw. beim Bau eingebunden.

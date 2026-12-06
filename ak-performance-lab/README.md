@@ -1,0 +1,85 @@
+# AK PERFORMANCE//LAB
+
+**Fahrzeugdiagnose und Motor-Auswertung für Windows und Mac.** Version 1.0
+© 2026 AK. Alle Rechte vorbehalten.
+
+Liest über einen OBD-Adapter Live-Daten, Fehlerspeicher und die AU-Bereitschaft aus und wertet
+Aufzeichnungen automatisch aus. Funktioniert bei praktisch allen Autos mit OBD-Buchse
+(Benziner ab 2001, Diesel ab 2004 in der EU) und mit allen Protokollen, auch der älteren K-Line
+(z. B. Fiat Panda 2003).
+
+## Funktionen
+
+| Bereich | Was es kann |
+|---|---|
+| **Verbindung** | Erkennt Adapter, Geschwindigkeit und Fahrzeug-Protokoll automatisch. Turbo-Abfrage, wenn Adapter und Auto sie beherrschen (Sammelabfragen bei CAN, Antwort-Hinweis bei allen) |
+| **Live** | Drehzahl- und Tachoanzeige, alle Messwerte, die das Auto liefert, Verlaufsdiagramm mit bis zu 4 Werten. Bei K-Line wird die Drehzahl bevorzugt abgefragt, damit sie flüssig läuft |
+| **Fehlerspeicher** | Gespeicherte, vorgemerkte und permanente Fehler mit **deutscher Erklärung, Dringlichkeit und möglichen Ursachen**. Löschen mit Sicherheitsabfrage |
+| **AU-Check** | Zeigt, ob alle Bereitschaftstests für die Abgasuntersuchung abgeschlossen sind |
+| **Aufzeichnung** | Knopf **REC** oben rechts. Speichert als CSV (öffnet sich in Excel und Numbers) |
+| **Auswertung** | Automatische Befunde in Klartext: Gemischregelung/Falschluft, Thermostat, Lambdasonde, Leerlauf, Unterdruck, Ladespannung, Batterie, Zündung unter Last. Dazu ein **Motor-Zustandswert von 0 bis 100** und ein **Vorher/Nachher-Vergleich** |
+| **Simulator** | Zwei eingebaute Testfahrzeuge (Fiat Panda K-Line und modernes CAN-Auto). So lässt sich alles ohne Auto ausprobieren |
+
+Läuft komplett **offline** auf dem eigenen Rechner. Es werden keine Daten verschickt.
+
+## Adapter
+
+Empfohlen: **Vgate vLinker FS (USB)**, ca. 25–30 €. Alternativ: **OBDLink SX (USB)**.
+Billige „ELM327 V1.5/V2.1"-Klone für unter 15 € funktionieren mit K-Line-Fahrzeugen oft nicht zuverlässig.
+
+## Starten
+
+### Windows 11
+1. Einmalig **Python** installieren: https://www.python.org/downloads/. Beim Installieren unbedingt
+   **„Add python.exe to PATH"** anhaken.
+2. Den Ordner `ak-performance-lab` auf den Laptop kopieren.
+3. Doppelklick auf **`Start-Windows.bat`**. Beim ersten Start richtet sich die Software kurz ein
+   (Internet nötig), danach geht es auch offline. Die Oberfläche öffnet sich im Browser.
+
+### Mac
+1. Einmalig **Python** installieren: https://www.python.org/downloads/
+2. Doppelklick auf **`Start-Mac.command`**. Falls macOS warnt: Rechtsklick → **Öffnen**.
+
+### Fertige Programmdatei (ohne Python)
+Bei jeder Änderung baut GitHub automatisch eine `.exe` für Windows und eine Programmdatei für den Mac
+(GitHub → Reiter **Actions** → „AK PERFORMANCE//LAB bauen" → unten bei *Artifacts*).
+Die Dateien sind nicht signiert. Windows zeigt deshalb evtl. „Der Computer wurde geschützt" →
+**Weitere Informationen → Trotzdem ausführen**. Am Mac: Rechtsklick → **Öffnen**.
+
+## Benutzung
+
+1. Adapter in die OBD-Buchse stecken, **Zündung an** (für Live-Werte Motor starten).
+2. Adapter per USB an den Rechner.
+3. In der Software unter **Verbindung** den Anschluss wählen (★ = wahrscheinlich der Adapter) → **Verbinden**.
+   - Mac: `/dev/cu.usbserial-…`, Windows: `COM3`, `COM4` …
+4. Für eine gute Auswertung: **REC** drücken und 15 Minuten fahren, mit Leerlauf, Stadt und Landstraße.
+   Danach unter **Auswertung** die Aufzeichnung anklicken.
+
+Aufzeichnungen liegen im Benutzerordner unter **`AK Performance Lab/Aufzeichnungen`**.
+
+## Aufbau (für Entwickler)
+
+| Datei | Inhalt |
+|---|---|
+| `akpl/elm327.py` | Adapter-Kommunikation, alle OBD-Protokolle, ISO-TP-Zusammensetzung (eigene Umsetzung) |
+| `akpl/obd.py` | Messwerte, Fehlerspeicher, Bereitschaftstests, Fahrgestellnummer |
+| `akpl/pids.py` | Messwert-Definitionen mit deutschen Namen |
+| `akpl/dtc.py` | Fehlercode-Datenbank (Deutsch) |
+| `akpl/analysis.py` | Auswertung und Befunde |
+| `akpl/session.py` | Verbindung, Abfrage-Planung, Aufzeichnung |
+| `akpl/simulator.py` | Simulierter Adapter mit Fahrzeugmodell |
+| `akpl/server.py` | Lokaler Webserver (nur 127.0.0.1) |
+| `web/` | Oberfläche, ohne externe Bibliotheken |
+
+Tests: `python -m pytest tests`. Einzige Abhängigkeit: `pyserial` (BSD-Lizenz). Es werden keine
+GPL-Bibliotheken verwendet, die Software kann also auch kommerziell vertrieben werden.
+
+## Ausblick
+
+- Herstellerspezifische Daten (z. B. Fiat, VW, BMW): weitere Steuergeräte, Service-Rückstellung
+- Leistungsmessung (PS/Nm-Schätzung aus Beschleunigungsfahrt)
+- Bluetooth-Adapter und Handy-Version
+- Kennfeld-Analyse für Tuning. Schreiben ins Steuergerät nur für ausgewählte, geprüfte Plattformen
+
+> Hinweis: Die Auswertung liefert Richtwerte und ersetzt keine Werkstattdiagnose. Eine Leistungssteigerung
+> muss in Deutschland eingetragen werden (§ 19 StVZO). Eingriffe in die Abgasreinigung sind verboten.

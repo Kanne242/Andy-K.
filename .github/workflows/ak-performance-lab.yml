@@ -1,0 +1,46 @@
+name: AK PERFORMANCE//LAB bauen (Windows + Mac)
+
+on:
+  push:
+    paths: ["ak-performance-lab/**", ".github/workflows/ak-performance-lab.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ak-performance-lab } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            sep: ";"
+            name: AK-Performance-Lab-Windows
+          - os: macos-latest
+            sep: ":"
+            name: AK-Performance-Lab-Mac
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: ak-performance-lab, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: >
+          pyinstaller --onefile --console --name "${{ matrix.name }}"
+          --add-data "web${{ matrix.sep }}web" run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ak-performance-lab/dist/*

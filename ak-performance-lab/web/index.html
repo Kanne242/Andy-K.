@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AK PERFORMANCE//LAB</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-ak">AK</span>
+    <span class="brand-name">PERFORMANCE<span class="slash">//</span>LAB</span>
+  </div>
+  <div class="top-status">
+    <span id="statusPill" class="pill pill-off">Getrennt</span>
+    <span class="metric" title="Bordspannung"><b id="topVolt">–</b> V</span>
+    <span class="metric" title="Abfragen pro Sekunde"><b id="topRate">–</b> /s</span>
+    <button id="recBtn" class="rec" disabled title="Aufzeichnung starten/stoppen">
+      <span class="rec-dot"></span><span id="recLabel">REC</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side">
+    <button class="tab active" data-tab="connect"><span class="ico">⏻</span>Verbindung</button>
+    <button class="tab" data-tab="live"><span class="ico">◔</span>Live</button>
+    <button class="tab" data-tab="dtc"><span class="ico">⚠</span>Fehlerspeicher</button>
+    <button class="tab" data-tab="ready"><span class="ico">✓</span>AU-Check</button>
+    <button class="tab" data-tab="analysis"><span class="ico">≋</span>Auswertung</button>
+    <div class="side-foot">v<span id="version">1.0</span><br>© 2026 AK<br>Alle Rechte vorbehalten</div>
+  </nav>
+
+  <main>
+    <!-- Verbindung -->
+    <section id="tab-connect" class="panel active">
+      <h1>Verbindung</h1>
+      <div class="grid2">
+        <div class="card">
+          <h2>Adapter</h2>
+          <label>Anschluss
+            <select id="portSelect"></select>
+          </label>
+          <label>Geschwindigkeit
+            <select id="baudSelect">
+              <option value="0">Automatisch erkennen</option>
+              <option>38400</option><option>115200</option><option>9600</option>
+              <option>230400</option><option>500000</option>
+            </select>
+          </label>
+          <div class="row">
+            <button id="connectBtn" class="btn primary">Verbinden</button>
+            <button id="disconnectBtn" class="btn" disabled>Trennen</button>
+            <button id="refreshPorts" class="btn ghost" title="Anschlüsse neu suchen">↻</button>
+          </div>
+          <p id="connectMsg" class="msg"></p>
+        </div>
+        <div class="card">
+          <h2>Fahrzeug</h2>
+          <dl class="info" id="vehicleInfo">
+            <dt>Status</dt><dd>nicht verbunden</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="card tips">
+        <h2>So geht's</h2>
+        <ol>
+          <li>Adapter in die OBD-Buchse stecken (meist unter dem Lenkrad, beim Panda links unten hinter einer Abdeckung).</li>
+          <li>Zündung einschalten. Für Live-Werte den Motor starten.</li>
+          <li>Adapter per USB anschließen, oben den Anschluss wählen und <b>Verbinden</b> drücken.</li>
+          <li>Ohne Auto ausprobieren: einen <b>SIMULATOR</b>-Eintrag wählen.</li>
+        </ol>
+        <p class="hint">Mac: der Adapter heißt meist <code>/dev/cu.usbserial-…</code>. Windows: <code>COM3</code>, <code>COM4</code> … Taucht er nicht auf, ↻ drücken.</p>
+      </div>
+    </section>
+
+    <!-- Live -->
+    <section id="tab-live" class="panel">
+      <h1>Live-Daten</h1>
+      <div class="gauges">
+        <canvas id="gaugeRpm" width="340" height="250"></canvas>
+        <canvas id="gaugeSpeed" width="340" height="250"></canvas>
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h2>Verlauf <small>60 s</small></h2>
+            <span class="hint">Kachel anklicken = ins Diagramm</span>
+          </div>
+          <canvas id="liveChart" width="800" height="230"></canvas>
+          <div id="chartLegend" class="legend"></div>
+        </div>
+      </div>
+      <div id="tiles" class="tiles"></div>
+      <p id="liveEmpty" class="empty">Noch keine Verbindung. Unter <b>Verbindung</b> den Adapter oder den Simulator wählen.</p>
+    </section>
+
+    <!-- Fehlerspeicher -->
+    <section id="tab-dtc" class="panel">
+      <h1>Fehlerspeicher</h1>
+      <div class="row">
+        <button id="readDtc" class="btn primary">Fehler auslesen</button>
+        <button id="clearDtc" class="btn danger">Fehler löschen</button>
+      </div>
+      <div id="dtcResult"></div>
+    </section>
+
+    <!-- AU-Check -->
+    <section id="tab-ready" class="panel">
+      <h1>AU-Check <small>Bereitschaft für die Abgasuntersuchung</small></h1>
+      <div class="row"><button id="readReady" class="btn primary">Prüfen</button></div>
+      <div id="readyResult"></div>
+    </section>
+
+    <!-- Auswertung -->
+    <section id="tab-analysis" class="panel">
+      <h1>Auswertung</h1>
+      <div class="grid-analysis">
+        <div class="card">
+          <h2>Aufzeichnungen</h2>
+          <p class="hint">Mit <b>REC</b> oben rechts aufnehmen. Für eine gute Auswertung 15 Minuten fahren, dabei Leerlauf, Stadt und Landstraße.</p>
+          <ul id="logList" class="loglist"></ul>
+          <p class="hint" id="logFolder"></p>
+          <div class="compare">
+            <h3>Vorher / Nachher vergleichen</h3>
+            <select id="cmpA"></select>
+            <select id="cmpB"></select>
+            <button id="cmpBtn" class="btn">Vergleichen</button>
+          </div>
+        </div>
+        <div id="analysisOut" class="analysis-out">
+          <p class="empty">Links eine Aufzeichnung wählen.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirmDlg">
+  <h2 id="dlgTitle"></h2>
+  <p id="dlgText"></p>
+  <div class="row right">
+    <button class="btn" value="cancel" id="dlgCancel">Abbrechen</button>
+    <button class="btn danger" id="dlgOk">Ja, fortfahren</button>
+  </div>
+</dialog>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
