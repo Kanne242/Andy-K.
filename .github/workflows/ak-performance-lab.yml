@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # für die feste Download-Adresse (Release "ak-performance-lab")
 
 jobs:
   test:
@@ -28,9 +28,11 @@ jobs:
           - os: windows-latest
             sep: ";"
             name: AK-Performance-Lab-Windows
+            icon: branding/ak-performance-lab.ico
           - os: macos-latest
             sep: ":"
             name: AK-Performance-Lab-Mac
+            icon: branding/ak-performance-lab-icon.png
     runs-on: ${{ matrix.os }}
     # Der Repo-Name endet mit einem Punkt; Windows kann solche Ordner nicht anlegen.
     # Deshalb wird außerhalb des Standard-Arbeitsordners gebaut.
@@ -42,9 +44,37 @@ jobs:
         run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" src
       - working-directory: "${{ runner.temp }}/src/ak-performance-lab"
         run: |
-          pip install -r requirements.txt pyinstaller
-          pyinstaller --onefile --console --name "${{ matrix.name }}" --add-data "web${{ matrix.sep }}web" run.py
+          pip install -r requirements.txt pyinstaller pillow
+          pyinstaller --onefile --console --name "${{ matrix.name }}" --icon "${{ matrix.icon }}" \
+            --add-data "web${{ matrix.sep }}web" run.py
+          mkdir -p out
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            # Als ZIP verpacken, damit die Datei startbar bleibt (Ausführungsrecht)
+            chmod +x "dist/${{ matrix.name }}"
+            (cd dist && zip -q "../out/${{ matrix.name }}.zip" "${{ matrix.name }}")
+          else
+            cp "dist/${{ matrix.name }}.exe" out/
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: ${{ runner.temp }}/src/ak-performance-lab/dist/*
+          path: ${{ runner.temp }}/src/ak-performance-lab/out/*
+
+  # Feste Download-Adressen:
+  #   https://github.com/<user>/<repo>/releases/download/ak-performance-lab/AK-Performance-Lab-Windows.exe
+  #   https://github.com/<user>/<repo>/releases/download/ak-performance-lab/AK-Performance-Lab-Mac.zip
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la files
+          gh release delete ak-performance-lab --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create ak-performance-lab files/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "AK PERFORMANCE//LAB (aktuelle Version)" \
+            --notes "Windows: AK-Performance-Lab-Windows.exe herunterladen und starten. Mac: AK-Performance-Lab-Mac.zip herunterladen, entpacken, Rechtsklick auf die Datei und Öffnen. Anleitung: ak-performance-lab/docs im Repository."

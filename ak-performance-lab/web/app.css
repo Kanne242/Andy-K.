@@ -25,6 +25,7 @@ code { background: var(--panel2); padding: 1px 6px; border-radius: 4px; font-siz
   background: linear-gradient(180deg, #111419, #0b0d10);
 }
 .brand { display: flex; align-items: center; gap: 10px; letter-spacing: .08em; }
+.brand-icon { width: 34px; height: 34px; }
 .brand-ak {
   background: var(--accent); color: #fff; font-weight: 900; padding: 4px 8px;
   border-radius: 6px; font-size: 18px; letter-spacing: .02em;

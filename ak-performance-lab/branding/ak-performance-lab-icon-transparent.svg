@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="akGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF7A1A"/><stop offset="1" stop-color="#FF3B30"/></linearGradient></defs><path d="M127.30 357.99A168.0 168.0 0 1 1 384.70 357.99" fill="none" stroke="#262B33" stroke-width="30.0" stroke-linecap="round"/>
+<path d="M127.30 357.99A168.0 168.0 0 1 1 413.87 192.54" fill="none" stroke="url(#akGrad)" stroke-width="30.0" stroke-linecap="round"/>
+<line x1="153.35" y1="336.13" x2="167.14" y2="324.56" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="123.15" y1="267.49" x2="133.06" y2="266.19" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="134.55" y1="193.37" x2="150.87" y2="200.98" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="184.00" y1="136.99" x2="189.37" y2="145.42" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="256.00" y1="116.00" x2="256.00" y2="134.00" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="328.00" y1="136.99" x2="322.63" y2="145.42" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="377.45" y1="193.37" x2="361.13" y2="200.98" stroke="#8B929C" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="388.85" y1="267.49" x2="378.94" y2="266.19" stroke="#FF3B30" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="358.65" y1="336.13" x2="344.86" y2="324.56" stroke="#FF3B30" stroke-width="7.0" stroke-linecap="round"/>
+<line x1="256.00" y1="250.00" x2="377.85" y2="185.21" stroke="#FFFFFF" stroke-width="14.0" stroke-linecap="round"/>
+<circle cx="256.00" cy="250.00" r="24.0" fill="#FF3B30"/>
+<circle cx="256.00" cy="250.00" r="9.0" fill="#FFFFFF"/>
+<path d="M157.7076953125 462.0H186.8405078125L192.1256640625 443.56640625H221.6451953125L227.1881640625 462.0H256.7076953125L224.4166796875 365.96484375H188.8385546875ZM197.6686328125 424.1015625C201.0201953125 412.37109375 203.7272265625 399.8671875 206.3698046875 387.298828125C209.2701953125 399.8671875 212.3639453125 412.37109375 215.8444140625 424.1015625ZM263.2200390625 462.0H289.2591015625V438.0234375L301.1184765625 424.423828125L323.6126171875 462.0H354.2923046875L318.9075390625 407.279296875L352.4876171875 365.96484375H321.6145703125L302.5364453125 390.650390625C296.1555859375 398.96484375 292.1594921875 404.830078125 288.8079296875 411.017578125L289.2591015625 386.58984375V365.96484375H263.2200390625Z" fill="#FFFFFF"/></svg>

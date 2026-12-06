@@ -152,8 +152,15 @@ def main(argv=None) -> None:
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args(argv)
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    except OSError:
+        # Läuft schon (z. B. doppelt gestartet): einfach die Oberfläche öffnen
+        print("AK PERFORMANCE//LAB läuft bereits. Öffne die Oberfläche ...")
+        if not args.no_browser:
+            webbrowser.open(url)
+        return
     print("=" * 52)
     print(f"  AK PERFORMANCE//LAB  v{__version__}")
     print(f"  Oberfläche: {url}")
