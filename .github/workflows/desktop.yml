@@ -63,6 +63,8 @@ jobs:
   windows:
     runs-on: ubuntu-latest
     container: electronuserland/builder:wine
+    env:
+      HOME: /root   # Wine verweigert das vom Runner gemountete /github/home (gehört einem anderen Benutzer)
     steps:
       - uses: actions/checkout@v5
       - name: Abhängigkeiten installieren
