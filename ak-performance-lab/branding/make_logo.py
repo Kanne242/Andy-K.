@@ -86,7 +86,7 @@ DEFS = f"""<defs>
 <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>"""
 
-THIN = 0.075  # Verdünnung relativ zur Schriftgröße (Kontur wird um die Hälfte abgetragen)
+THIN = 0.11  # Verdünnung relativ zur Schriftgröße (Kontur wird um die Hälfte abgetragen)
 _mask_id = [0]
 
 
