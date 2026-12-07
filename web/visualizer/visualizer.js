@@ -492,6 +492,10 @@ async function loadBitmap(f, max) {
 }
 $('#bgFile').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
+  await setBgFile(f);
+  e.target.value = '';
+});
+async function setBgFile(f) {
   clearBg();
   if (f.type.startsWith('video/')) {
     const v = document.createElement('video');
@@ -506,8 +510,22 @@ $('#bgFile').addEventListener('change', async (e) => {
     state.texW = bmp.width; state.texH = bmp.height; bmp.close();
   }
   state.hasTex = 1; $('#bgClear').hidden = false;
-  e.target.value = '';
-});
+}
+// Übergabe aus „KI-Clips“: Der zuletzt gewählte Clip liegt in IndexedDB und wird hier als Hintergrund gesetzt.
+async function takeKiClip() {
+  if (location.hash !== '#ki') return;
+  history.replaceState(null, '', location.pathname);
+  const blob = await new Promise((res) => {
+    const rq = indexedDB.open('akm-studio', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('handoff');
+    rq.onerror = () => res(null);
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction('handoff', 'readonly').objectStore('handoff').get('clip');
+      tx.onsuccess = () => res(tx.result || null); tx.onerror = () => res(null);
+    };
+  });
+  if (blob) { await setBgFile(new File([blob], 'ki-clip.mp4', { type: blob.type || 'video/mp4' })); setStatus('KI-Clip als Hintergrund geladen.'); }
+}
 function clearBg() {
   if (state.bgVideo) { state.bgVideo.pause(); URL.revokeObjectURL(state.bgVideo.src); state.bgVideo.removeAttribute('src'); state.bgVideo.load(); state.bgVideo = null; }
   state.hasTex = 0; $('#bgClear').hidden = true;
@@ -803,3 +821,4 @@ if (framed) {
 applyPreset('andykay', true);
 applyFormat();
 requestAnimationFrame(frame);
+takeKiClip();

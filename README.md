@@ -65,12 +65,30 @@ Visualizer, Zombie-Disco, AKM Tube und E-Books als eigenes Programm mit Startsei
 Vorteile gegenüber dem Browser:
 - Rendert auch weiter, wenn das Fenster im Hintergrund liegt, so bricht der Export nicht ein
 - Nutzt bei Laptops mit zwei Grafikchips die starke GPU (Hilfe → Grafikkarte anzeigen)
-- Mikrofon / Line-In ohne Nachfrage, Menü mit Kurztasten: Strg+1 Visualizer, Strg+2 Zombie-Disco, Strg+3 AKM Tube, Strg+4 E-Books, Strg+0 Startseite, F11 Vollbild
+- Mikrofon / Line-In ohne Nachfrage, Menü mit Kurztasten: Strg+1 Visualizer, Strg+2 Zombie-Disco, Strg+5 KI-Clips, Strg+3 AKM Tube, Strg+4 E-Books, Strg+0 Startseite, F11 Vollbild
+- macOS meldet „AKM Studio ist beschädigt“: einmal im Terminal `xattr -cr "/Applications/AKM Studio.app"` eingeben (fehlende Signatur, die App ist in Ordnung)
 
 Die Installer baut GitHub Actions bei jedem Push automatisch (Actions → „Desktop-App“ → Artefakte). Auf dem Haupt-Branch
 erscheinen sie zusätzlich als Release „AKM Studio (Desktop)“.
 
 Selbst bauen: `cd desktop && npm install`, dann `npm start` (testen) oder `npm run dist:win` / `dist:mac` / `dist:linux`.
+
+## KI-Clips (lokale KI, Desktop-App)
+
+In AKM Studio unter **KI-Clips** (Strg+5) oder im Visualizer unter 04 → „Lokal erzeugen“. Erzeugt kurze Video-Loops
+per Text-Prompt direkt auf dem eigenen Rechner, ohne Cloud und ohne Kosten.
+
+- Engine: [ComfyUI](https://github.com/comfyanonymous/ComfyUI) (fest auf eine getestete Version gepinnt), Modell **Wan 2.1 Text-zu-Video 1,3B**
+  mit komprimiertem Text-Encoder (int8). Auf dem Mac rechnet es über Metal auf den Grafikkernen.
+- Für Macs mit Apple Silicon und 16 GB gebaut. Die Engine läuft nur, während ein Clip entsteht, und wird danach beendet,
+  dann ist der Arbeitsspeicher sofort wieder frei („Nach jedem Clip beenden“, Standard).
+- Einrichten: einmal **„Engine einrichten“** klicken. Lädt ca. 9 GB (Engine + Modell), belegt ca. 13 GB im Ordner `~/AKM-KI`.
+  Abgebrochene Downloads werden beim nächsten Klick fortgesetzt. Zum Entfernen einfach den Ordner löschen.
+- Vorlagen für Andy Kay, Comrade East, AK UNIT, PHASE//FORGE und die Zombie-Disco (kindgerecht, ohne Grusel).
+- Formate 16:9, 9:16, 1:1; Entwurf (schnell) oder Standard (480p); 1 bis 5 Sekunden bei 16 Bildern pro Sekunde.
+- Fertige Clips: „Im Visualizer verwenden“ setzt den Clip dort als Hintergrund, „Speichern“ legt eine MP4-Datei ab.
+- Schwarze oder fleckige Bilder: „Sicherer Modus“ anhaken (rechnet in voller Genauigkeit, braucht mehr Speicher).
+- Das Skript dazu liegt in `desktop/ki/setup.sh` und kann auch im Terminal laufen: `bash desktop/ki/setup.sh`.
 
 ## AKM Zombie-Disco
 

@@ -1,7 +1,8 @@
 // AKM Studio: Desktop-Hülle für die Web-App aus ../web.
 // Die Seiten laufen über einen kleinen lokalen Server (nur 127.0.0.1, von außen nicht erreichbar),
 // damit Mikrofon, Speichern-Dialog und YouTube-Player wie im Browser funktionieren.
-const { app, BrowserWindow, Menu, shell, session, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, session, dialog, ipcMain } = require('electron');
+const ki = require('./ki');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +33,13 @@ function serve(req, res) {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end(); }
   if (p === '/studio' || p === '/studio.html') return send(res, STUDIO);
+  if (p.startsWith('/ki-output/')) {
+    // Fertige KI-Clips direkt von der Platte, auch wenn die Engine aus ist.
+    const root = ki.status().output;
+    const f = path.normalize(path.join(root, p.slice('/ki-output/'.length)));
+    if (!f.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+    return send(res, f);
+  }
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(WEB, p));
   if (!file.startsWith(WEB)) { res.writeHead(403); return res.end(); }
@@ -70,6 +78,7 @@ function buildMenu() {
       { type: 'separator' },
       { label: 'Visualizer', accelerator: 'CmdOrCtrl+1', click: () => go('/visualizer/') },
       { label: 'Zombie-Disco', accelerator: 'CmdOrCtrl+2', click: () => go('/zombie/') },
+      { label: 'KI-Clips', accelerator: 'CmdOrCtrl+5', click: () => go('/ki/') },
       { label: 'AKM Tube', accelerator: 'CmdOrCtrl+3', click: () => go('/') },
       { label: 'E-Books', accelerator: 'CmdOrCtrl+4', click: () => go('/epub/') },
       { type: 'separator' },
@@ -117,6 +126,7 @@ async function createWindow() {
     backgroundColor: '#141516', title: 'AKM Studio', icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       contextIsolation: true, sandbox: true, nodeIntegration: false,
+      preload: path.join(__dirname, 'preload.js'),
       // Wichtig für den Export: Rendering läuft weiter, auch wenn das Fenster im Hintergrund ist.
       backgroundThrottling: false,
     },
@@ -129,6 +139,18 @@ async function createWindow() {
   });
   win.webContents.on('will-navigate', (e, url) => { if (!isLocal(url)) { e.preventDefault(); shell.openExternal(url); } });
 
+  // KI-Engine: Befehle nur von den eigenen Seiten annehmen.
+  const own = (e) => isLocal(e.senderFrame ? e.senderFrame.url : '');
+  const kiScript = app.isPackaged ? path.join(process.resourcesPath, 'ki', 'setup.sh') : path.join(__dirname, 'ki', 'setup.sh');
+  ipcMain.handle('ki:status', (e) => own(e) && ki.status());
+  ipcMain.handle('ki:setup', (e) => own(e) && ki.runSetup(kiScript));
+  ipcMain.handle('ki:cancelSetup', (e) => own(e) && ki.cancelSetup());
+  ipcMain.handle('ki:start', (e, o) => own(e) && ki.start(base, { safe: !!(o && o.safe) }));
+  ipcMain.handle('ki:stop', (e) => own(e) && ki.stop());
+  ipcMain.handle('ki:log', (e) => own(e) && ki.getLog());
+  ipcMain.handle('ki:openFolder', (e) => { if (own(e)) { fs.mkdirSync(ki.status().output, { recursive: true }); shell.openPath(ki.status().output); } });
+  ki.onChange((st, line) => { if (win && !win.isDestroyed()) win.webContents.send('ki:change', st, line); });
+
   buildMenu();
   win.loadURL(base + '/studio');
 }
@@ -138,4 +160,5 @@ else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());
+  app.on('will-quit', () => ki.shutdown()); // Engine nie im Hintergrund weiterlaufen lassen
 }

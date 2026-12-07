@@ -27,6 +27,8 @@
     },
     "files": [
       "main.js",
+      "ki.js",
+      "preload.js",
       "studio.html",
       "icon.png"
     ],
@@ -34,6 +36,13 @@
       {
         "from": "../web",
         "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "ki",
+        "to": "ki",
         "filter": [
           "**/*"
         ]
