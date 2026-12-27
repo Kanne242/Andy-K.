@@ -14,6 +14,7 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 - Datenschutz-Modus (youtube-nocookie.com), zusätzlich Backup per Export/Import
 - **AKM Visualizer:** Beat-synchrone Musikvideos für Andy Kay, Comrade East, AK UNIT und PHASE//FORGE, gerendert auf der Grafikkarte, Menüpunkt „Visualizer“
 - **AKM Zombie-Disco:** kindgerechte Zombie-Tanzfilme selbst erstellen (Szenen, Figuren, Tänze, eigene Musik), Menüpunkt „Zombie-Disco“
+- **AKM Commerce Studio (Onlineshops):** Vorlage für jeden Kunden- oder Eigen-Shop mit Kennzahlen, Analyse, Maßnahmen, Launch-Check und Kundenbericht, Menüpunkt „Shop-Studio“
 - **AKM Reader (E-Books):** EPUB-Dateien lesen und vorlesen lassen, mit Hörfassung (EPUB 3 Media Overlays), Menüpunkt „E-Books“
 
 > Abgespielt wird über den **offiziellen YouTube-Player**. Werbung wird von YouTube gesteuert und
@@ -101,6 +102,23 @@ Im Menü unter **Zombie-Disco** oder direkt unter `…/zombie/`. Ein kleines Fil
 - Eingebaute, frei nutzbare Gruselparty-Musik (live erzeugt) oder ein eigenes Lied mit „Tempo antippen“
 - Export als Video in 16:9, 9:16 und 1:1, direkt auf die Festplatte
 - Kindgerecht: kein Blut, keine Gruselgesichter, keine Lichtblitze
+
+## AKM Commerce Studio (Onlineshops)
+
+Im Menü unter **Shop-Studio** oder direkt unter `…/shop/` (z. B. https://kanne242.github.io/Andy-K./shop/).
+Grundgerüst für jeden Shop, ob eigener (ESW Streetwear, Musik, Handwerker-Tools) oder Kundenshop. Ein Projekt pro Shop.
+
+- **Vorlagen je Branche:** Streetwear/Fashion, Musik & Releases, Handwerk & Werkzeug, Digitale Produkte, Kundenshop allgemein.
+  Jede bringt Kategorien, Richtwerte (Conversion, Bestellwert, Retouren) und Branchen-Tipps mit.
+- **Shop-Aufbau:** Projektdaten, Kategorien, Produkte mit Preis, Einkauf, Bestand und Netto-Marge, Preis-Rechner für die Wunschmarge.
+- **Kennzahlen:** Monatswerte eintragen (Besucher, Warenkörbe, Checkouts, Bestellungen, Umsatz, Werbung, Retouren, Besucherquellen)
+  oder per CSV einfügen. Daraus: Conversion-Rate, Ø Bestellwert, Abbruchquoten, Umsatz je Werbe-Euro, Retourenquote.
+- **Analyse & Maßnahmen:** Automatische Verbesserungsvorschläge nach Priorität mit geschätztem Umsatzpotenzial,
+  Vergleich mit Richtwerten, Besucherquellen und Was-wäre-wenn-Rechner.
+- **Launch-Check:** Checkliste mit deutschen/EU-Pflichten (Impressum, Widerruf, LUCID, GPSR, BFSG, Textilkennzeichnung,
+  ElektroG …) plus Technik, Zahlung, Inhalte und Marketing. Keine Rechtsberatung.
+- **Kundenbericht:** Präsentationsansicht zum Drucken oder als PDF, oder als Text kopieren.
+- **Sichern / Laden:** Alle Projekte als JSON-Datei sichern und auf einem anderen Gerät wieder laden. Die Daten liegen nur im Browser.
 
 ## AKM Reader (EPUB)
 
