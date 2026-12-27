@@ -12,6 +12,8 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 - **AKM-Katalog** (`web/catalog.json`): Releases einmal eintragen, dann erscheinen sie auf allen Geräten
 - **Sync zwischen Handy, Browser und TV** über einen Kopplungscode (eigener kleiner Server, kostenlos bei Cloudflare)
 - Datenschutz-Modus (youtube-nocookie.com), zusätzlich Backup per Export/Import
+- **AKM Visualizer:** Beat-synchrone Musikvideos für Andy Kay, Comrade East, AK UNIT und PHASE//FORGE, gerendert auf der Grafikkarte, Menüpunkt „Visualizer“
+- **AKM Zombie-Disco:** kindgerechte Zombie-Tanzfilme selbst erstellen (Szenen, Figuren, Tänze, eigene Musik), Menüpunkt „Zombie-Disco“
 - **AKM Commerce Studio (Onlineshops):** Vorlage für jeden Kunden- oder Eigen-Shop mit Kennzahlen, Analyse, Maßnahmen, Launch-Check und Kundenbericht, Menüpunkt „Shop-Studio“
 - **AKM Reader (E-Books):** EPUB-Dateien lesen und vorlesen lassen, mit Hörfassung (EPUB 3 Media Overlays), Menüpunkt „E-Books“
 
@@ -24,8 +26,10 @@ Eine Video-App in der Art von SmartTube, für **Browser, Handy, Fire TV und Andr
 |---|---|
 | `web/` | Die eigentliche App (HTML/CSS/JS, PWA, ohne Build-Schritt) |
 | `android/` | Kleine Android-Hülle (WebView) für Fire TV, Android TV und Android-Handys |
+| `desktop/` | Desktop-App „AKM Studio“ (Electron) für Windows, macOS und Linux |
 | `server/` | Sync-Server: Cloudflare Worker (`worker.js`) oder Node.js zum Selbst-Hosten (`node-server.js`) |
 | `.github/workflows/android.yml` | Baut die APK automatisch bei jedem Push |
+| `.github/workflows/desktop.yml` | Baut die Desktop-Installer (Windows, macOS, Linux) bei jedem Push |
 
 ## Browser und Handy
 
@@ -33,6 +37,71 @@ Den Ordner `web/` auf einen beliebigen HTTPS-Webspace hochladen, z. B. GitHub Pa
 Am Handy die Seite öffnen und **„Zum Startbildschirm hinzufügen“** wählen. Dann läuft sie wie eine App.
 
 Lokal testen: `cd web && python3 -m http.server 8080`, dann http://localhost:8080 öffnen.
+
+## AKM Visualizer
+
+Im Menü unter **Visualizer** oder direkt unter `…/visualizer/`.
+
+- Track laden (WAV, FLAC, MP3, AIFF …) oder Live-Eingang (Mikro / Line-In) nutzen
+- Vier Projekt-Looks nach den Brand-Bildern: Andy Kay (Rost, Kupferringe, Betonpfeiler), Comrade East (roter Stern mit Flügeln, Zahnrad, Beton), AK UNIT (Eklipse-Korridor, Rahmen-Tunnel, rotes Dreieck), PHASE//FORGE (Metallringe mit Bolzen, oranges Kreuz-Leuchten, Bunker)
+- Wählbare Effekte: Waveform, Equalizer, Kreis-Spektrum, Partikel/Funken, Scanlines, Filmkorn, Kamera-Puls
+- Logo-Overlay mit Größe, Position, Bass-Puls und Freistellen (runde Maske, Schwarz oder Weiß/Karo entfernen)
+- Bassdrum-Erkennung steuert Ringe, Strobe, Glitch und Bildwechsel
+- Optional Bild oder KI-Clip als Hintergrund, inkl. Prompt-Vorlagen je Projekt
+- Export als Video in 16:9, 9:16, 1:1, 4:5 bis 4K / 60 fps; Ausschnitt per Start und Länge (z. B. 30 s ab dem Drop für Reels)
+- Rendering per WebGL2 auf der GPU, Audio gestreamt, Export über den Hardware-Encoder direkt auf die Festplatte (Chrome / Edge). Der RAM wird kaum belastet.
+- Während der Aufnahme den Tab im Vordergrund lassen, sonst drosselt der Browser das Rendern.
+
+## Desktop-App „AKM Studio“ (Windows, macOS, Linux)
+
+Visualizer, Zombie-Disco, AKM Tube und E-Books als eigenes Programm mit Startseite, ohne Browser und komplett offline
+(Schriften sind lokal eingebunden).
+
+- **Windows:** `AKM-Studio-…-Setup.exe` (Installer mit Desktop-Verknüpfung) oder `…-portable.exe` (ohne Installation).
+  Alternativ die ZIP entpacken und `AKM Studio.exe` starten. Die App ist nicht signiert: Bei „Der Computer wurde durch
+  Windows geschützt“ auf **Weitere Informationen → Trotzdem ausführen** klicken.
+- **macOS:** `.dmg` öffnen, App in „Programme“ ziehen. Beim ersten Start Rechtsklick → **Öffnen** (nicht signiert).
+- **Linux:** `.AppImage` ausführbar machen und starten.
+
+Vorteile gegenüber dem Browser:
+- Rendert auch weiter, wenn das Fenster im Hintergrund liegt, so bricht der Export nicht ein
+- Nutzt bei Laptops mit zwei Grafikchips die starke GPU (Hilfe → Grafikkarte anzeigen)
+- Mikrofon / Line-In ohne Nachfrage, Menü mit Kurztasten: Strg+1 Visualizer, Strg+2 Zombie-Disco, Strg+5 KI-Clips, Strg+3 AKM Tube, Strg+4 E-Books, Strg+0 Startseite, F11 Vollbild
+- macOS meldet „AKM Studio ist beschädigt“: einmal im Terminal `xattr -cr "/Applications/AKM Studio.app"` eingeben (fehlende Signatur, die App ist in Ordnung)
+
+Die Installer baut GitHub Actions bei jedem Push automatisch (Actions → „Desktop-App“ → Artefakte). Auf dem Haupt-Branch
+erscheinen sie zusätzlich als Release „AKM Studio (Desktop)“.
+
+Selbst bauen: `cd desktop && npm install`, dann `npm start` (testen) oder `npm run dist:win` / `dist:mac` / `dist:linux`.
+
+## KI-Clips (lokale KI, Desktop-App)
+
+In AKM Studio unter **KI-Clips** (Strg+5) oder im Visualizer unter 04 → „Lokal erzeugen“. Erzeugt kurze Video-Loops
+per Text-Prompt direkt auf dem eigenen Rechner, ohne Cloud und ohne Kosten.
+
+- Engine: [ComfyUI](https://github.com/comfyanonymous/ComfyUI) (fest auf eine getestete Version gepinnt), Modell **Wan 2.1 Text-zu-Video 1,3B**
+  mit komprimiertem Text-Encoder (int8). Auf dem Mac rechnet es über Metal auf den Grafikkernen.
+- Für Macs mit Apple Silicon und 16 GB gebaut. Die Engine läuft nur, während ein Clip entsteht, und wird danach beendet,
+  dann ist der Arbeitsspeicher sofort wieder frei („Nach jedem Clip beenden“, Standard).
+- Einrichten: einmal **„Engine einrichten“** klicken. Lädt ca. 9 GB (Engine + Modell), belegt ca. 13 GB im Ordner `~/AKM-KI`.
+  Abgebrochene Downloads werden beim nächsten Klick fortgesetzt. Zum Entfernen einfach den Ordner löschen.
+- Vorlagen für Andy Kay, Comrade East, AK UNIT, PHASE//FORGE und die Zombie-Disco (kindgerecht, ohne Grusel).
+- Formate 16:9, 9:16, 1:1; Entwurf (schnell) oder Standard (480p); 1 bis 5 Sekunden bei 16 Bildern pro Sekunde.
+- Fertige Clips: „Im Visualizer verwenden“ setzt den Clip dort als Hintergrund, „Speichern“ legt eine MP4-Datei ab.
+- Schwarze oder fleckige Bilder: „Sicherer Modus“ anhaken (rechnet in voller Genauigkeit, braucht mehr Speicher).
+- Das Skript dazu liegt in `desktop/ki/setup.sh` und kann auch im Terminal laufen: `bash desktop/ki/setup.sh`.
+
+## AKM Zombie-Disco
+
+Im Menü unter **Zombie-Disco** oder direkt unter `…/zombie/`. Ein kleines Filmstudio für Kinder, komplett aus Code, ohne KI.
+
+- Vier Szenen: Friedhof, Spukschloss-Disco, Kürbisfeld, Mondstrand
+- 1 bis 6 freundliche Cartoon-Zombies mit Hüten, Kronen und Kopfhörern; Name der Hauptfigur erscheint im Vorspann
+- Sieben Tänze (Zombie-Arme, Wackel-Tanz, Hüpfen, Drehung, Klatschen, Kopf-Wackler, Seitenschritt), dazu Solo-Auftritte der Hauptfigur
+- Ablauf: Vorspann → Zombies kommen aus dem Boden → Tanz → Finale mit Konfetti → Ende
+- Eingebaute, frei nutzbare Gruselparty-Musik (live erzeugt) oder ein eigenes Lied mit „Tempo antippen“
+- Export als Video in 16:9, 9:16 und 1:1, direkt auf die Festplatte
+- Kindgerecht: kein Blut, keine Gruselgesichter, keine Lichtblitze
 
 ## AKM Commerce Studio (Onlineshops)
 

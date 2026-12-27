@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141516">
+  <meta name="description" content="AKM KI-Clips – Video-Loops per Text-Prompt, lokal auf der eigenen Grafik erzeugt.">
+  <title>AKM KI-Clips</title>
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../fonts/visualizer.css">
+  <link rel="stylesheet" href="../visualizer/visualizer.css">
+  <link rel="stylesheet" href="ki.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header class="head">
+      <a class="back" href="../visualizer/" title="Zum Visualizer">←</a>
+      <div>
+        <h1>KI-CLIPS</h1>
+        <p class="sub">AK Business · AKM Studio 03</p>
+      </div>
+    </header>
+
+    <section class="group">
+      <header><p class="num">01</p><h2>Engine</h2></header>
+      <table class="spec">
+        <tr><th scope="row">Status</th><td id="engState">–</td></tr>
+        <tr><th scope="row">Modell</th><td>Wan 2.1 · Text zu Video · 1,3B</td></tr>
+        <tr><th scope="row">Arbeitsspeicher</th><td id="ramLbl">–</td></tr>
+      </table>
+      <div class="meter" aria-hidden="true"><span id="ramBar"></span></div>
+      <button class="btn wide pri" id="setupBtn" hidden>Engine einrichten · ca. 13 GB</button>
+      <button class="btn wide ghost" id="cancelSetupBtn" hidden>Einrichtung abbrechen</button>
+      <div class="grid2">
+        <button class="btn ghost" id="startBtn" disabled>Starten</button>
+        <button class="btn ghost" id="stopBtn" disabled>Beenden</button>
+      </div>
+      <label class="check"><input type="checkbox" id="autoStop" checked> Nach jedem Clip beenden und Speicher freigeben</label>
+      <label class="check"><input type="checkbox" id="safeMode"> Sicherer Modus (falls Clips schwarz oder fleckig werden)</label>
+      <p class="hint" id="engHint"></p>
+      <details id="logBox">
+        <summary>Protokoll</summary>
+        <pre id="log"></pre>
+      </details>
+    </section>
+
+    <section class="group">
+      <header><p class="num">02</p><h2>Projekt</h2></header>
+      <div class="presets" id="presets">
+        <button data-p="andykay" class="preset" style="--sw:#c97a52">ANDY KAY<small>Deep Motion</small></button>
+        <button data-p="comrade" class="preset" style="--sw:#d61f1f">COMRADE EAST<small>Classic EBM</small></button>
+        <button data-p="akunit" class="preset" style="--sw:#e8e8e8">AK UNIT<small>Dark Wave</small></button>
+        <button data-p="phaseforge" class="preset" style="--sw:#ff7a1a">PHASE//FORGE<small>Dark Techno</small></button>
+        <button data-p="zombie" class="preset wide" style="--sw:#7bd36b">ZOMBIE-DISCO<small>Kindgerecht · Cartoon</small></button>
+      </div>
+    </section>
+
+    <section class="group">
+      <header><p class="num">03</p><h2>Prompt</h2></header>
+      <textarea id="prompt" rows="7" aria-label="Prompt"></textarea>
+      <details>
+        <summary>Was nicht im Bild sein soll</summary>
+        <textarea id="negative" rows="4" aria-label="Negativ-Prompt"></textarea>
+      </details>
+      <p class="hint">Englisch funktioniert am besten. Beschreibe Ort, Licht, Farben und die Kamerabewegung.</p>
+    </section>
+
+    <section class="group">
+      <header><p class="num">04</p><h2>Clip</h2></header>
+      <div class="grid2">
+        <label>Format
+          <select id="format">
+            <option value="16:9">16:9 · Querformat</option>
+            <option value="9:16">9:16 · Reels</option>
+            <option value="1:1">1:1 · Post</option>
+          </select>
+        </label>
+        <label>Qualität
+          <select id="quality">
+            <option value="draft">Entwurf · schnell</option>
+            <option value="std" selected>Standard · 480p</option>
+          </select>
+        </label>
+        <label>Länge
+          <select id="length">
+            <option value="17">1 Sekunde</option>
+            <option value="33" selected>2 Sekunden</option>
+            <option value="49">3 Sekunden</option>
+            <option value="81">5 Sekunden (viel Speicher)</option>
+          </select>
+        </label>
+        <label>Schritte
+          <select id="steps">
+            <option value="15">15 · schnell</option>
+            <option value="25" selected>25 · gut</option>
+            <option value="35">35 · fein</option>
+          </select>
+        </label>
+        <label>Seed
+          <input type="number" id="seed" min="0" step="1" value="0">
+        </label>
+        <label class="seedrnd"><span>&nbsp;</span>
+          <span class="check"><input type="checkbox" id="seedRnd" checked> Zufällig</span>
+        </label>
+      </div>
+      <button class="btn wide pri" id="genBtn" disabled>● Clip erzeugen</button>
+      <button class="btn wide ghost" id="abortBtn" hidden>Abbrechen</button>
+      <div class="meter big" aria-hidden="true"><span id="progBar"></span></div>
+      <p id="status" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="group">
+      <header><p class="num">05</p><h2>Clips</h2></header>
+      <ul class="clips" id="clips"></ul>
+      <button class="btn wide ghost" id="folderBtn">Ordner mit allen Clips öffnen</button>
+    </section>
+  </aside>
+
+  <main id="stageWrap">
+    <video id="player" loop muted playsinline controls hidden></video>
+    <div id="hello">ENGINE EINRICHTEN · PROMPT WÄHLEN · CLIP ERZEUGEN</div>
+    <div class="stage-actions" id="stageActions" hidden>
+      <button class="btn pri" id="useBtn">Im Visualizer verwenden</button>
+      <a class="btn ghost" id="saveBtn" download>Speichern</a>
+    </div>
+    <p class="stage-cap" id="stageCap" hidden></p>
+  </main>
+</div>
+<script src="ki.js"></script>
+</body>
+</html>
